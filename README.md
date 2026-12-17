@@ -25,7 +25,7 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 
 ## How to play: every control at a glance
 
-![Drummatic controls on the FM-1](docs/controls.svg)
+![Drummatic controls on the FM-1](docs/controls.svg?v=2)
 
 **Key combos**
 
