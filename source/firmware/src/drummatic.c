@@ -1300,6 +1300,36 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
 
 /* ------------------------------------------------------------------ LEDs --- */
 
+/* the LEDs out: lit ones full; the 12 buttons top right (FX .. REC) unlit: a faint glow (led_dim.c, DIM LO's ~3 %,
+ * the lowest the dimming has), the rest dark */
+static void t7_leds_out(const uint8_t *nl)
+{
+    uint32_t lay[FM1_NCOL] = {0}, b, c;
+    for (b = 0; b < 41u; b++) {
+        uint8_t q = led_pos[b];
+        uint32_t bit;
+        if (q == 0xFF)
+            continue;
+        bit = 1u << (q & 7u);
+        if (nl[q >> 3] & bit)
+            lay[q >> 3] |= bit;                        /* lit: full */
+    }
+    for (b = B_FX; b <= B_REC; b++) {                  /* the top right group: the unlit ones glow */
+        uint8_t q = panel.btn[b] < 41u ? led_pos[panel.btn[b]] : 0xFF;
+        uint32_t bit;
+        if (q == 0xFF)
+            continue;
+        bit = 1u << (q & 7u);
+        if (!(nl[q >> 3] & bit))
+            lay[q >> 3] |= bit << 16;
+    }
+    led_glow_w = LED_GLOW_LO;
+    led_br_on = 0;
+    for (c = 0; c < FM1_NCOL; c++)
+        led_lay[c] = lay[c];                           /* one store per column (led_dim.c) */
+    led_dim_on = 1;
+}
+
 static int t7_leds(void)
 {
     uint8_t nl[FM1_NCOL] = {0}, nb[FM1_NCOL] = {0};
@@ -1334,7 +1364,8 @@ static int t7_leds(void)
     led_put(nl, 14u + T7K_GLO, t7.verb_on);
     led_put(nl, 14u + T7K_MONO, t7.solo);
     led_put(nl, 14u + T7K_POLY, t7.dly_on);
-    leds_out(nl, nb, 0x1111u);
+    (void)nb;
+    t7_leds_out(nl);
     return 1;
 }
 
