@@ -1201,19 +1201,16 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
         s = panel_enc(EN_K2);
         if (s) {
             t7.tune[t7.sel] = (int8_t)clamp(t7.tune[t7.sel] + s, -24, 24);
-            t7.audition = (int8_t)t7.sel;
             t7.dirty = 1;
         }
         s = panel_enc(EN_K3);
         if (s) {
             t7.decay[t7.sel] = (uint8_t)clamp(t7.decay[t7.sel] + s, 0, 30);
-            t7.audition = (int8_t)t7.sel;
             t7.dirty = 1;
         }
         s = panel_enc(EN_K4);
         if (s) {
             t7.cut[t7.sel] = (uint8_t)clamp(t7.cut[t7.sel] + s, 0, 30);
-            t7.audition = (int8_t)t7.sel;
             t7.dirty = 1;
         }
     } else {
