@@ -227,7 +227,7 @@ static void ui_leds(void)
         led_pos_init();
         ready = 1;
     }
-    if (t7_leds())                                    /* TR-727 mode (tr727.c): its own LEDs */
+    if (t7_leds())                                    /* Drummatic (drummatic.c): its own LEDs */
         return;
     led_put(nl, panel.btn[FAM_BTN[fam]],                /* LAYER: EDIT blinks, 250 ms on / off */
             fam != FAM_LAY || ((fm1_ticks() / (250u * 1000u * FM1_TICKS_PER_US)) & 1u));
@@ -1215,7 +1215,7 @@ static void ui_input(void)
     pressed = fm1_input_edges(0);
     notes = fm1_input_note_edges();
     now = fm1_ticks();
-    if (!safe_start && t7_input(pressed, notes, now))  /* TR-727 mode (tr727.c): it owns the panel */
+    if (!safe_start && t7_input(pressed, notes, now))  /* Drummatic (drummatic.c): it owns the panel */
         return;
     fam = cur_fam();
     uint32_t home = btn_hold(&ui.home_t0, B_HOME, now, 1);

@@ -28,7 +28,7 @@
 #include "lfo.c"            /* LFOs (two per track) */
 #include "drum_core.c"       /* 8 drum tracks */
 #include "slicer.c"          /* per-track SLICER insert, used by fx.c */
-static void t7_mix(int32_t *ml, int32_t *mr, int32_t *sd, int32_t *sr, uint32_t n);   /* tr727.c */
+static void t7_mix(int32_t *ml, int32_t *mr, int32_t *sd, int32_t *sr, uint32_t n);   /* drummatic.c */
 #include "fx.c"
 #ifndef FELUCCA_OTA
 #define FELUCCA_OTA 1            /* M-UPGRADE update entry; needs FELUCCA_FLASH */
@@ -130,7 +130,7 @@ static int st_prog(uint32_t off, const void *src, uint32_t n)
 #include "storage.c"
 #endif
 #include "project.c"
-#include "tr727.c"           /* the TR-727 (tr727.c): after storage.c, it saves its bank there */
+#include "drummatic.c"           /* the TR-727 (drummatic.c): after storage.c, it saves its bank there */
 #if FELUCCA_OTA
 #include "ota.c"
 static uint32_t ota_now_ms(void) { return fm1_ms; }

@@ -35,11 +35,11 @@ SRC = Path(__file__).resolve().parents[1]
 GENDIR = SRC / "build" / "genwav"
 CACHE = SRC / "build" / "gen_samples.cache"
 CC0 = SRC / "assets" / "samples-cc0"
-# Drummatic has no sample kits: every sound is synthesized (firmware/src/tr727_synth.h). A kit here would be
+# Drummatic has no sample kits: every sound is synthesized (firmware/src/drummatic_synth.h). A kit here would be
 # (name, folder of 15 WAVs in key order, layout, rate, max seconds); the list is empty and TR7_NKIT is 0.
 TR7_KITS = []
 TR7_NKIT_MAX = 0
-TR7_SEEK_N = 256                             # REVERSE: a decoder state every 256 samples (tr727.c T7_BLK)
+TR7_SEEK_N = 256                             # REVERSE: a decoder state every 256 samples (drummatic.c T7_BLK)
 TR = 22050                                   # stored sample rate
 
 # set -> kind ("oneshot" decaying, "sus" looped sustain, "kit" one sample per key).
@@ -250,7 +250,7 @@ class Builder:
         return off, st
 
     def tr727(self):
-        """the TR-727 mode's 15 voices (tr727.c): zones after every set's, not a SAMPLE set (the sets' and the user
+        """the Drummatic's 15 voices (drummatic.c): zones after every set's, not a SAMPLE set (the sets' and the user
         slots' indexes stay as they were); whole samples at their recorded levels, the silent tail cut"""
         self.tr7 = (len(self.zones), 15)
         self.tr7_seek0, self.tr7_seek = [], []
@@ -278,7 +278,7 @@ class Builder:
                 off, st = self.add(s, len(s))
                 self.zones.append(dict(off=off, n=len(s), ls=len(s), le=len(s), looped=False, sr=rate, root16=60 * 16,
                                        pred=st[0], idx=st[1], lo=0, hi=0))
-                # REVERSE (tr727.c): the decoder's state every 64 samples, to decode a block backwards from
+                # REVERSE (drummatic.c): the decoder's state every 64 samples, to decode a block backwards from
                 self.tr7_seek0.append(len(self.tr7_seek))
                 self.tr7_seek += ima_states(self.blob[off:off + (len(s) + 1) // 2], list(range(0, len(s), TR7_SEEK_N)))
 
@@ -350,7 +350,7 @@ class Builder:
         L.append("static const char *const SMP_SET_NAMES[] = {" + names + "};")
         L += self.break_header()
         z0, nz = getattr(self, "tr7", (0, 0))
-        L += ["", "/* the TR-727 mode's voices (tr727.c): zones TR7_Z0 .. + TR7_NZ */",
+        L += ["", "/* the Drummatic's voices (drummatic.c): zones TR7_Z0 .. + TR7_NZ */",
               f"#define TR7_Z0 {z0}", f"#define TR7_NZ {nz}", f"#define TR7_NKIT {min(len(TR7_KITS), TR7_NKIT_MAX)}", f"#define TR7_SEEK_N {TR7_SEEK_N}u",
               "static const char *const TR7_KIT_NAME[] = {" + (", ".join(f'"{k[0]}"' for k in TR7_KITS[:TR7_NKIT_MAX]) or '"-"') + "};",
               "static const uint8_t TR7_KIT_LAYOUT[] = {" + (", ".join(str(k[2]) for k in TR7_KITS[:TR7_NKIT_MAX]) or "0") + "};"]   # (none: the public build, synth only)
@@ -424,7 +424,7 @@ def main(out):
     # (TR-727 firmware: Hortator's own SAMPLE kit dropped, its flash holds the 727's kits)
     if os.environ.get("FELUCCA_SLICE") == "1":       # SLICE's BREAK: only when that engine is built
         b.slice_break()                             # last: the sets' offsets stay as they were
-    b.tr727()                                       # the TR-727 mode's kit, after all of them
+    b.tr727()                                       # the Drummatic's kit, after all of them
     text = b.header()
     Path(out).write_text(text)
     CACHE.parent.mkdir(parents=True, exist_ok=True)

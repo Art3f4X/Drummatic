@@ -943,7 +943,7 @@ static void mix_block(int32_t *out, uint32_t n)
                 mix_part(&trk[i], n, src);
     }
     lfo_restore();                                      /* the knobs as set again */
-    t7_mix(mix_l, mix_r, send_d, send_r, n);            /* the TR-727 (tr727.c): into the master and the sends */
+    t7_mix(mix_l, mix_r, send_d, send_r, n);            /* the TR-727 (drummatic.c): into the master and the sends */
     if (perf)
         perf_pre(mix_l, mix_r, send_d, send_r, n);  /* THROW */
     fx_buses(send_c, send_d, send_r, wet, n);

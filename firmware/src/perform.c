@@ -110,7 +110,7 @@ static struct {
 } pf = {.src = PF_N, .next = PF_N, .lc = PF_TOP};
 
 /* the loop length of a REPEAT / REVERSE (1/8) at the tempo, 44.1 kHz samples; 0 = not one */
-static uint8_t PF_DEN[PF_REV + 1] = {1, 2, 4, 2};   /* TR-727: OP1..3 stutter 1/4 1/8 1/16 (tr727.c STUT RATES sets it) */
+static uint8_t PF_DEN[PF_REV + 1] = {1, 2, 4, 2};   /* TR-727: OP1..3 stutter 1/4 1/8 1/16 (drummatic.c STUT RATES sets it) */
 static uint32_t perf_len(uint32_t e) { return e <= PF_REV ? beat_samples() / PF_DEN[e] : 0u; }
 /* the effects that can run at the tempo: a REPEAT / REVERSE longer than the loop cannot */
 static uint32_t perf_avail(void)

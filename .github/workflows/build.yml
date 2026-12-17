@@ -34,7 +34,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: tr727-fwsc
+          name: drummatic-fwsc
           path: |
             build/*.fwsc
             build/build*.log
@@ -60,7 +60,7 @@ jobs:
       - run: pip install mido python-rtmidi pyinstaller
       - uses: actions/download-artifact@v4
         with:
-          name: tr727-fwsc
+          name: drummatic-fwsc
           path: build
       - name: Windows installer (one .exe, the package inside)
         shell: bash

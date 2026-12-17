@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* TR-727 mode: a Roland TR-727 style rhythm composer on the FM-1.
+/* Drummatic: a Roland TR-727 style rhythm composer on the FM-1.
  *
  * 15 Latin percussion voices (the TR-727 "Orig" samples, IMA ADPCM in SMP_DATA, zones TR7_Z0..) + an ACCENT track,
  * 16 steps x 16 patterns, XOX entry on the 16 white keys, the 727's LCD step grid on the screen.
@@ -75,7 +75,7 @@ static const char *const T7_ROW_NAME_L[T7_NLAY][T7_ROWS] = {
      "ACCENT"},
     {"GONG/RIDE", "FM HAT", "CLAP/GLASS", "WOOD/BELL", "HI TOM", "MID TOM", "LOW TOM", "SNARE", "KICK",
      "ACCENT"}};
-#include "tr727_synth.h"   /* the synth kits: no samples (T7_SYN, T7_NSYN) */
+#include "drummatic_synth.h"   /* the synth kits: no samples (T7_SYN, T7_NSYN) */
 /* the kits: the sample kits (gen_samples.py TR7_KITS; none in the public build) then the synth kits */
 #define T7_NKITS (TR7_NKIT + T7_NSYN)
 static uint32_t t7_lay(uint32_t k)
@@ -98,7 +98,7 @@ static const char *t7_kit_name(uint32_t k);
 /* each machine's accent: the STEP strip on top and its name in the kit list; the screen stays light grey */
 #define T7_LAY_TAG(l) ((l) == 1u ? T7_ORANGE : (l) == 2u ? T7_LINN : (l) == 3u ? T7_SDS : (l) == 4u ? T7_FM : T7_BLUE)
 #define T7_TOP T7_LAY_TAG(T7_LAYOUT)
-#define T7_BG RGB(0xF9, 0xF5, 0xED)   /* the screen: cream (#F9F5ED) */
+#define T7_BG RGB(0xFF, 0xEF, 0xC4)   /* the screen: warm cream (#FFEFC4) */
 static const int8_t T7_ROW_A[T7_ROWS] = {13, 11, 9, 7, 6, 5, 4, 2, 0, 15};
 static const int8_t T7_ROW_B[T7_ROWS] = {14, 12, 10, 8, -1, -1, -1, 3, 1, -1};
 
@@ -115,7 +115,7 @@ typedef struct {
     uint8_t rev;                    /* played backwards (OP4) */
     int16_t blkn;                   /* .. the block decoded in t7_blk (-1 none) */
     uint8_t zi;                     /* its zone, from TR7_Z0 (the kit's at the hit) */
-    /* the synth (tr727_synth.h): a voice of a synth kit */
+    /* the synth (drummatic_synth.h): a voice of a synth kit */
     uint8_t syn, wave, nmode, burst, bn, cc;
     uint32_t ph, mph, binc, sinc, minc0, oinc, minc, mtp[6], mi[6], t, bnext, bsp, rnd;
     int32_t ae, ne, ak, nk, pe, pk, ie, ik, imax, fmi;   /* envelopes Q30 (amp, noise), Q15 (pitch, FM index) */
@@ -217,7 +217,7 @@ static int32_t t7_lpa30(uint32_t c)                    /* 0..30: the half steps 
     return (T7_LPA[c >> 1] + T7_LPA[(c + 1u) >> 1]) / 2;
 }
 
-#include "tr727_patterns.h"   /* tools/gen_727_patterns.py: T7_FACTORY, T7_PAT_NAME */
+#include "drummatic_patterns.h"   /* tools/gen_patterns.py: T7_FACTORY, T7_PAT_NAME */
 
 /* the 64 factory patterns (A: Afro-Cuban, B: Brazil / Latin, C: dance, D: solos, breaks, fills) */
 static void t7_factory(void)

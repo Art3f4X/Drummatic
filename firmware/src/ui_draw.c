@@ -3002,7 +3002,7 @@ static void draw_columns(void)
  * with upstream (the boot sequence up to the fm1_main call) */
 __attribute__((always_inline)) static inline void ui_draw(void)
 {
-    if (!safe_start && t7_draw())                     /* TR-727 mode (tr727.c): its own screen */
+    if (!safe_start && t7_draw())                     /* Drummatic (drummatic.c): its own screen */
         return;
     if (safe_start) {                                 /* safe start: one static screen, drawn again after */
         static uint8_t drawn;                         /* an update session cleared it (main.c sets ui.force) */

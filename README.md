@@ -204,9 +204,9 @@ Where things live:
 
 | File | What |
 |---|---|
-| `firmware/src/tr727.c` | the whole drum machine: sequencer, voices, screen, controls, saving |
-| `tools/gen_727_patterns.py` | the 64 factory patterns (`x...x...` strings) → `tr727_patterns.h` |
-| `firmware/src/tr727_synth.h` | the synth engine's tables and the 4 kits (60 sounds, one line each) |
+| `firmware/src/drummatic.c` | the whole drum machine: sequencer, voices, screen, controls, saving |
+| `tools/gen_patterns.py` | the 64 factory patterns (`x...x...` strings) → `drummatic_patterns.h` |
+| `firmware/src/drummatic_synth.h` | the synth engine's tables and the 4 kits (60 sounds, one line each) |
 
 ---
 
@@ -229,5 +229,5 @@ Each sound is built like an analog modular patch, or a DX-style FM drum:
   re-trigger it in bursts.
 - **Envelopes**: tone and noise each have their own exponential decay; DEC shortens both.
 
-All 60 sounds are one line each in `firmware/src/tr727_synth.h`: change a number, push, and the next build has
+All 60 sounds are one line each in `firmware/src/drummatic_synth.h`: change a number, push, and the next build has
 your sound.
