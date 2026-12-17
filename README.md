@@ -1,7 +1,7 @@
 # Drummatic
 
 **We present to you... A synth drum machine for the M-VAVE FM-1, in the spirit of the classic 80s rhythm computers.**
-15 sounds + accent, 16-step XOX sequencer, 64 patterns, 4 synth kits + 4 user kits, performance FX.
+15 sounds + accent, 16-step XOX sequencer, 256 patterns (4 banks of 64), 4 synth kits + 4 user kits, performance FX.
 No samples: every sound is synthesized.
 It replaces the FM-1's firmware 
 (built on [Hortator](https://github.com/deadactive/hortator) / Felucca, GPL-3.0).
@@ -26,13 +26,13 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 
 ## How to play: every control at a glance
 
-![Drummatic controls on the FM-1](source/docs/controls.svg?v=3)
+![Drummatic controls on the FM-1](source/docs/controls.svg?v=4)
 
 **Key combos**
 
 - **SEL + white key**: pick the sound to edit (key 16 = ACCENT)
 - **SEL + PRESETS**: shuffle 0–6
-- **SEL + OCT− / OCT+**: jump a bank of 16 patterns
+- **SEL + OCT− / OCT+**: switch bank (A LATIN, B DRUMS, C ANALOG, D FM)
 - **SEL + SAVE**: reload the 64 factory patterns
 - **LFO, then SAVE, then key 5–8**: save your own kit
 - **top black key (hold) + white key**, then **ALGORITHM** / **PRESETS**: give that key any sound from any kit
@@ -52,7 +52,7 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 | **ALGORITHM** knob | tempo 40–240 BPM |
 | **PRESETS** knob | pattern (while playing: switches on the next bar) |
 | **hold SEL + PRESETS** | shuffle 0–6 |
-| **OCT− / OCT+** | pattern −1 / +1 (hold SEL: jump a bank of 16) |
+| **OCT− / OCT+** | pattern −1 / +1 (hold SEL: the next / previous bank) |
 | **hold REC 1 s** | clear the selected sound's line |
 | **MASTER** knob | total volume |
 
@@ -70,21 +70,27 @@ The white-key lights show the selected sound's line, with the playing step runni
 
 | Do this | Result |
 |---|---|
-| **SAVE** | saves all 64 patterns, sound settings and kit (while playing: saves at the next stop) |
+| **SAVE** | saves the bank's 64 patterns, sound settings and kits (while playing: saves at the next stop) |
 | **hold SEL + SAVE** | reload the 64 factory patterns (press SAVE after to keep them) |
 
 A `*` after the pattern name = unsaved changes. Saved stuff loads at power-on.
 
 ---
 
-## 4. Patterns (64)
+## 4. Patterns (256)
 
-PRESETS / OCT pick them: **A1–D16**.
+4 banks of 64, one per kit. **PRESETS** / **OCT− OCT+** pick the pattern (**A1–A64**), **SEL + OCT− / OCT+** the
+bank. Every bank works with every kit, but each one is written for its own kit's sounds.
 
-- **A** Afro-Cuban / Caribbean: son, rumba, mambo, cha cha, songo, merengue, cumbia, calypso, reggae, dembow…
-- **B** Brazil / Latin: samba, bossa, baião, maracatu, frevo, tango, bomba…
-- **C** dance / 80s: disco, house, electro, freestyle, Miami bass, new jack, Italo, hi-NRG, breakbeat…
-- **D** solos, breaks and fills
+| Bank | For kit | What's in it |
+|---|---|---|
+| **A** | LATIN | Afro-Cuban / Caribbean (son, rumba, mambo, songo, merengue…), Brazil / Latin (samba, bossa, baião…), dance, breaks and fills |
+| **B** | DRUMS | disco, house, electro, funk, hip hop, boom bap, new wave, synthpop, rock, Motown, one drop, breakbeat, techno, Italo, Miami bass, shuffle |
+| **C** | ANALOG | 80s pop, ballad, synth rock, tom disco, EBM, electro funk, new beat, darkwave, hi-NRG, "pew pew", tom groove, big beat, goth, industrial, space, boom |
+| **D** | FM | FM pop, city pop, J-pop, new jack, garage, 2-step, glitch, bell house, minimal, future funk, synthwave, trap, deep house, tech house, gamelan, dub |
+
+Banks B–D have 16 grooves in 4 versions each: **1** (main), **2** (variation), **FILL** (a roll in the last beat),
+**BRK** (a break). Switching bank with unsaved edits saves them first (stopped; while playing: stop and save first).
 
 The screen shows the pattern's name, or `USER` once you change it.
 
