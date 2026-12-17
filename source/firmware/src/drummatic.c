@@ -31,7 +31,8 @@
 #define T7_INST 15u
 #define T7_ACC 15u                  /* track 16: ACCENT */
 #define T7_NTRK 16u
-#define T7_NPAT 64u                 /* 4 banks (A..D) of 16 */
+#define T7_NPAT 64u                 /* the patterns of a bank (4 banks: A LATIN, B DRUMS, C ANALOG, D FM) */
+#define T7_NBANK 4u
 #define T7_NGRP 9u
 enum { FX_STUT, FX_VINYL, FX_TAPE, FX_CRUSH, FX_VERB, FX_SOLO, FX_DLY, FX_N };   /* the effects (FX page) */
 #define T7_INK 0x2104u              /* .. dark grey ink (#202020) */
@@ -148,7 +149,9 @@ static struct {
     uint8_t ready;
     uint8_t save_due;               /* SAVE while playing: written at the stop */
     uint32_t saved_crc;             /* the store as it is in flash (the unsaved mark) */
-    uint16_t steps[T7_NPAT][T7_NTRK];   /* bit s = step s on */
+    uint8_t bank;                   /* the bank in steps[] (A..D; only one in RAM, the others in flash) */
+    uint32_t bank_crc;              /* banks B..D: steps[] as in flash (the unsaved mark) */
+    uint16_t steps[T7_NPAT][T7_NTRK];   /* bit s = step s on: the bank's 64 patterns */
     volatile uint8_t step;          /* the step playing */
     volatile uint8_t tick;          /* + 1 per step (the UI redraws) */
     volatile int8_t audition;       /* main loop -> ISR: an instrument to play now (-1 none) */
@@ -220,9 +223,9 @@ static int32_t t7_lpa30(uint32_t c)                    /* 0..30: the half steps 
 #include "drummatic_patterns.h"   /* tools/gen_patterns.py: T7_FACTORY, T7_PAT_NAME */
 
 /* the 64 factory patterns (A: Afro-Cuban, B: Brazil / Latin, C: dance, D: solos, breaks, fills) */
-static void t7_factory(void)
+static void t7_factory(void)                           /* the bank's factory patterns */
 {
-    memcpy(t7.steps, T7_FACTORY, sizeof t7.steps);
+    memcpy(t7.steps, T7_FACTORY[t7.bank * T7_NPAT], sizeof t7.steps);
 }
 
 static void t7_say(const char *s)
@@ -241,10 +244,10 @@ static void t7_init(void);
 typedef struct {
     uint32_t magic;
     uint16_t version, bpm;
-    uint8_t shuffle, pat, kit, rsv;
+    uint8_t shuffle, pat, kit, bank;               /* (bank: version 7) */
     uint8_t level[T7_INST], decay[T7_INST], cut[T7_INST];
     int8_t tune[T7_INST];
-    uint16_t steps[T7_NPAT][T7_NTRK];
+    uint16_t steps[T7_NPAT][T7_NTRK];               /* bank A's (B..D: an object each, T7_BOBJ) */
     uint8_t src_kit[T7_INST], src_snd[T7_INST];   /* version 3: each key's sound (a version 2 store ends before) */
     uint8_t syn[T7_INST][4];                       /* version 4: the synth knobs */
     t7_ukit_t ukit[T7_NUSR];                       /* version 6: the user kits (and no sample kits) */
@@ -254,21 +257,29 @@ typedef struct {
 #define T7_STORE_V2 ((int)((char *)&t7_st.src_kit[0] - (char *)&t7_st))
 _Static_assert(sizeof(t7_store_t) <= ST_PAYLOAD_MAX, "the 727 bank fits one storage object");
 static t7_store_t t7_st;
+#define T7_BOBJ(b) (OBJ_PROJECT0 + (b) - 1u)   /* banks B..D: Hortator's project slots A..C, their 64 patterns raw */
+
+static uint32_t t7_bank_crc(void)
+{
+    return st_crc32(t7.steps, sizeof t7.steps);
+}
 
 static void t7_pack(t7_store_t *d)
 {
-    memset(d, 0, sizeof *d);
+    memset(d, 0, (size_t)((char *)d->steps - (char *)d));   /* (steps: bank A's, kept while another bank is in RAM) */
     d->magic = T7_MAGIC;
-    d->version = 6;                                  /* 2: factory patterns; 3: sounds; 4: synth; 5: knobs 0..30; 6: user kits */
+    d->version = 7;                                  /* 2: factory patterns; 3: sounds; 4: synth; 5: knobs 0..30; 6: user kits; 7: banks */
     d->bpm = (uint16_t)t7.bpm;
     d->shuffle = t7.shuffle;
     d->pat = t7.next_pat;
+    d->bank = t7.bank;
     d->kit = t7.kit;   /* (the sounds below: the kit's, as edited) */
     memcpy(d->level, t7.level, sizeof d->level);
     memcpy(d->decay, t7.decay, sizeof d->decay);
     memcpy(d->cut, t7.cut, sizeof d->cut);
     memcpy(d->tune, t7.tune, sizeof d->tune);
-    memcpy(d->steps, t7.steps, sizeof d->steps);
+    if (!t7.bank)
+        memcpy(d->steps, t7.steps, sizeof d->steps);
     memcpy(d->src_kit, t7.src_kit, sizeof d->src_kit);
     memcpy(d->src_snd, t7.src_snd, sizeof d->src_snd);
     memcpy(d->syn, t7.syn, sizeof d->syn);
@@ -400,7 +411,7 @@ static int t7_load(void)                               /* 1: the bank came from 
         t7.cut[i] = (uint8_t)clamp(t7_st.cut[i] * x2, 0, 30);
         t7.tune[i] = (int8_t)clamp(t7_st.tune[i], -24, 24);
     }
-    memcpy(t7.steps, t7_st.steps, sizeof t7.steps);
+    memcpy(t7.steps, t7_st.steps, sizeof t7.steps);   /* bank A (saved before version 7: the LATIN bank's) */
     if (t7_st.version < 2) {                           /* saved before the factory bank: its empty patterns get it */
         uint32_t pt, k, used;
         for (pt = 0; pt < T7_NPAT; pt++) {
@@ -410,6 +421,13 @@ static int t7_load(void)                               /* 1: the bank came from 
                 memcpy(t7.steps[pt], T7_FACTORY[pt], sizeof t7.steps[pt]);
         }
     }
+    memcpy(t7_st.steps, t7.steps, sizeof t7_st.steps);
+    if (t7_st.version >= 7 && t7_st.bank % T7_NBANK) {   /* another bank: its own object */
+        t7.bank = (uint8_t)(t7_st.bank % T7_NBANK);
+        if (st_load(T7_BOBJ(t7.bank), t7.steps, sizeof t7.steps) != (int)sizeof t7.steps)
+            t7_factory();
+    }
+    t7.bank_crc = t7_bank_crc();
     return 1;
 }
 
@@ -428,12 +446,46 @@ static void t7_save(void)
         return;
     }
     c = t7_crc();
-    if (st_save(T7_OBJ, &t7_st, sizeof t7_st)) {
+    if (st_save(T7_OBJ, &t7_st, sizeof t7_st) || (t7.bank && st_save(T7_BOBJ(t7.bank), t7.steps, sizeof t7.steps))) {
         t7_say("SAVE ERROR");
         return;
     }
     t7.saved_crc = c;
+    t7.bank_crc = t7_bank_crc();
     t7_say("SAVED");
+}
+
+static int t7_unsaved(void)
+{
+    return t7_crc() != t7.saved_crc || (t7.bank && t7_bank_crc() != t7.bank_crc);
+}
+
+/* SEL + OCT: the next bank (its 64 patterns into RAM; unsaved edits: saved first, stopped) */
+static void t7_set_bank(uint32_t nb)
+{
+    static const char *const M[T7_NBANK] = {"BANK A LATIN", "BANK B DRUMS", "BANK C ANALOG", "BANK D FM"};
+    nb %= T7_NBANK;
+    if (nb == t7.bank)
+        return;
+    if (t7_unsaved()) {
+        if (t7.playing) {
+            t7_say("STOP + SAVE FIRST");
+            return;
+        }
+        t7_save();
+        if (t7_unsaved())
+            return;
+    }
+    if (!t7.bank)
+        memcpy(t7_st.steps, t7.steps, sizeof t7_st.steps);
+    t7.bank = (uint8_t)nb;
+    if (!nb)
+        memcpy(t7.steps, t7_st.steps, sizeof t7.steps);
+    else if (!flash_ok || st_load(T7_BOBJ(nb), t7.steps, sizeof t7.steps) != (int)sizeof t7.steps)
+        t7_factory();
+    t7.bank_crc = t7_bank_crc();
+    t7.saved_crc = t7_crc();                           /* (the bank moved: the main store's mark as it was) */
+    t7_say(M[nb]);
 }
 
 /* ------------------------------------------------------------------ audio (ISR) --- */
@@ -940,10 +992,10 @@ static void t7_fx_globals(void)
 
 static int t7_held(uint32_t label) { return (fm1_in.buttons >> panel.btn[label]) & 1u; }
 
-static void t7_pat_name(char *b, uint32_t pat)      /* "A1" .. "D16" */
+static void t7_pat_name(char *b, uint32_t pat)      /* "A1" .. "A64": the bank's letter */
 {
-    b[0] = (char)('A' + pat / 16u);
-    fmt_int(b + 1, (int32_t)(pat % 16u) + 1);
+    b[0] = (char)('A' + t7.bank);
+    fmt_int(b + 1, (int32_t)(pat % T7_NPAT) + 1);
 }
 
 static void t7_start_stop(void)
@@ -1082,12 +1134,15 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
     if ((pressed >> panel.btn[B_OCTUP]) & 1u || (pressed >> panel.btn[B_OCTDN]) & 1u) {
         char m[16] = "PATTERN ";
         int up = (pressed >> panel.btn[B_OCTUP]) & 1u;
-        uint32_t d = t7_held(B_SCL) ? 16u : 1u;        /* SEL held: a bank */
-        t7.next_pat = (uint8_t)((t7.next_pat + (up ? d : T7_NPAT - d)) % T7_NPAT);
-        if (!t7.playing)
-            t7.pat = t7.next_pat;
-        t7_pat_name(m + 8, t7.next_pat);
-        t7_say(m);
+        if (t7_held(B_SCL)) {                          /* SEL held: the bank */
+            t7_set_bank(t7.bank + (up ? 1u : T7_NBANK - 1u));
+        } else {
+            t7.next_pat = (uint8_t)((t7.next_pat + (up ? 1u : T7_NPAT - 1u)) % T7_NPAT);
+            if (!t7.playing)
+                t7.pat = t7.next_pat;
+            t7_pat_name(m + 8, t7.next_pat);
+            t7_say(m);
+        }
     }
     if (t7_held(B_REC)) {                              /* REC held 1 s: clear the line */
         if (!t7.rec_t0)
@@ -1561,11 +1616,11 @@ static void t7_scene(int sel_mode)
     fmt_int(b + 5, t7.shuffle);
     md_text(204, T7_INFO_Y + 47, &MD_F3, 1, b, ink);
     t7_pat_name(b, t7.next_pat);
-    if (t7_crc() != t7.saved_crc)
+    if (t7_unsaved())
         str_cpy(b + str_len(b), "*", 4);               /* unsaved edits */
     md_text(86, T7_INFO_Y + 60, &MD_F3, 2, b, ink);
-    if (!memcmp(t7.steps[t7.next_pat], T7_FACTORY[t7.next_pat], sizeof t7.steps[0]))
-        md_text(124, T7_INFO_Y + 63, &MD_F3, 1, T7_PAT_NAME[t7.next_pat], ink);   /* the factory pattern's name */
+    if (!memcmp(t7.steps[t7.next_pat], T7_FACTORY[t7.bank * T7_NPAT + t7.next_pat], sizeof t7.steps[0]))
+        md_text(124, T7_INFO_Y + 63, &MD_F3, 1, T7_PAT_NAME[t7.bank * T7_NPAT + t7.next_pat], ink);   /* the factory pattern's name */
     else
         md_text(124, T7_INFO_Y + 63, &MD_F3, 1, "USER", ink);
     if (t7.playing && t7.pat != t7.next_pat) {         /* queued: the one playing */
@@ -1637,6 +1692,8 @@ static void t7_init(void)
         t7.saved_crc = t7_crc();                       /* as saved */
     else {
         t7_factory();                                  /* nothing saved yet: the factory bank (unsaved) */
+        memcpy(t7_st.steps, t7.steps, sizeof t7_st.steps);
+        t7.bank_crc = t7_bank_crc();
         t7_set_kit(0);                                 /* and every key its own sound of kit 1 (not all sound 1) */
     }
     t7.ready = 1;

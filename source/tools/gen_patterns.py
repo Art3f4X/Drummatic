@@ -150,39 +150,165 @@ P = [
 ]
 
 
-def main(out):
-    assert len(P) == 64, len(P)
-    rows, names, errs, resolved = [], [], [], []
-    for name, lines in P:
+# ------------------------------------------------------------------------------------------------ banks B..D
+# one bank of 64 per synth kit: 16 grooves x 4 (1 = main, 2 = variation, FILL = a fill in the last beat,
+# BRK = a break). Written with roles, each kit maps a role to one of its keys (the 16 keys' codes by kit).
+KIT_CODES = {
+    "DRUMS": ["BD1", "BD2", "SD1", "SD2", "LT", "MT", "HT", "RIM", "COW", "HCP", "TAM", "CH", "OH", "CRS", "RID"],
+    "ANALOG": ["BD1", "BD2", "SD1", "SD2", "SD3", "T1", "T2", "T3", "T4", "T5", "BOM", "HH", "OH", "CLK", "RIM"],
+    "FM": ["BD1", "BD2", "SD1", "SD2", "LT", "MT", "HT", "WOOD", "BELL", "CLAP", "GLASS", "HAT", "OHAT", "GONG",
+           "RIDE"],
+}
+ROLE = {   # role -> key code, per kit
+    "DRUMS": dict(K="BD1", K2="BD2", S="SD1", S2="SD2", CP="HCP", CH="CH", OH="OH", TL="LT", TM="MT", TH="HT",
+                  RIM="RIM", CB="COW", TB="TAM", CR="CRS", RD="RID", P1="COW", P2="TAM", X="SD2"),
+    "ANALOG": dict(K="BD1", K2="BD2", S="SD1", S2="SD2", CP="SD3", CH="HH", OH="OH", TL="T5", TM="T3", TH="T1",
+                   RIM="RIM", CB="CLK", TB="CLK", CR="BOM", RD="OH", P1="T2", P2="T4", X="SD3"),
+    "FM": dict(K="BD1", K2="BD2", S="SD1", S2="SD2", CP="CLAP", CH="HAT", OH="OHAT", TL="LT", TM="MT", TH="HT",
+               RIM="WOOD", CB="BELL", TB="GLASS", CR="GONG", RD="RIDE", P1="BELL", P2="WOOD", X="SD2"),
+}
+# the grooves: name, then the roles' lines (ACC = accent). 16 per kit.
+G = {
+    "DRUMS": [
+        ("DISCO", dict(K=B, CP="....x.......x...", S="....x.......x...", CH=E, OH=OFF, TB=S, ACC=B)),
+        ("HOUSE", dict(K=B, CP="....x.......x...", CH="..x...x...x...x.", OH="..x...x...x...x.", RIM="...x......x..x..", ACC=B)),
+        ("ELECTRO", dict(K="x......x..x.....", S="....x.......x...", CH=S, CB="x..x..x.......x.", ACC="x...x...x...x...")),
+        ("FUNK", dict(K="x.x.......x..x..", S="....x..x.x..x...", CH=E, OH=".......x........", ACC="x...x.......x...")),
+        ("HIP HOP", dict(K="x......x..x.....", S="....x.......x...", CH=E, CP="....x.......x...", ACC=B)),
+        ("BOOM BAP", dict(K="x.........x..x..", S="....x.......x..x", CH="x.x.x.xxx.x.x.x.", ACC="x...x.......x...")),
+        ("NEW WAVE", dict(K="x...x...x...x...", S="....x.......x...", CH=S, TB="....x.......x...", ACC=B)),
+        ("SYNTHPOP", dict(K="x.....x.x.......", S="....x.......x...", CP="....x.......x...", CH=E, OH="..............x.", ACC=B)),
+        ("ROCK", dict(K="x.......xx......", S="....x.......x...", CH=E, CR="x...............", ACC="x...x...x...x...")),
+        ("MOTOWN", dict(K="x.x...x.x.x...x.", S="....x.......x...", TB=B, CH=E, ACC=B)),
+        ("ONE DROP", dict(K="........x.......", RIM="........x.......", CH="x.x.x.x.x.x.x.x.", OH="..............x.", ACC="........x.......")),
+        ("BREAKBEAT", dict(K="x.x.......x.....", S="....x..x.x..x..x", CH=E, OH="..........x.....", ACC="x...x.......x...")),
+        ("TECHNO", dict(K=B, CH=OFF, OH=OFF, RD=E, CP="....x.......x...", ACC=B)),
+        ("ITALO", dict(K=B, S="....x.......x...", CP="....x.......x...", CH=S, OH=OFF, CB="...x...x...x...x", ACC=B)),
+        ("MIAMI BASS", dict(K="x......x..x...x.", K2="...x............", CP="....x.......x...", CH=S, CB="..x...x...x...x.", ACC=B)),
+        ("SHUFFLE", dict(K="x.....x.x.....x.", S="....x.......x...", CH="x..xx..xx..xx..x", ACC=B)),
+    ],
+    "ANALOG": [
+        ("80S POP", dict(K="x.....x.x.......", S="....x.......x...", CH=E, TH="..............x.", ACC=B)),
+        ("BALLAD", dict(K="x.........x.....", S="....x.......x...", CH=E, CR="x...............", ACC="x...x.......x...")),
+        ("SYNTH ROCK", dict(K="x.x.....x.x.....", S="....x.......x...", CH=E, OH="......x.......x.", ACC=B)),
+        ("TOM DISCO", dict(K=B, S="....x.......x...", TH="..x...x...x...x.", TM="...x.......x....", CH=S, ACC=B)),
+        ("EBM", dict(K=E, S="....x.......x...", CH=OFF, CB="x...x...x...x...", ACC=B)),
+        ("ELECTROFUNK", dict(K="x......x..x.....", S="....x.......x...", CP="....x.......x...", CH=S, P1="......x.......x.", ACC=B)),
+        ("NEW BEAT", dict(K="x...x...x...x...", S="....x.......x...", K2="...x.......x....", CH=OFF, RIM="x..x..x.x..x..x.", ACC=B)),
+        ("DARKWAVE", dict(K="x...x...x...x...", S="....x.......x...", CH=S, TL="...............x", ACC=B)),
+        ("HI-NRG", dict(K=B, S="....x.......x...", CH=OFF, OH=OFF, CP="....x.......x...", ACC=B)),
+        ("PEW PEW", dict(K="x.......x.......", S="....x.......x...", TH="..x.......x.....", TM="......x.......x.", CH=E, ACC=B)),
+        ("TOM GROOVE", dict(K="x..x..x...x.....", TH="....x.......x...", TM="..x...x...x...x.", TL=".x.......x......", CH=E, ACC=B)),
+        ("BIG BEAT", dict(K="x.........x.....", S="....x.......x...", CP="....x.......x...", CH=S, CR="x...............", ACC="x...x.......x...")),
+        ("GOTH", dict(K="x.......x.x.....", S="....x.......x...", TL="..........x.x...", CH=E, ACC=B)),
+        ("INDUSTRIAL", dict(K="x..x..x...x..x..", S="....x.......x...", CP="....x..x....x..x", RIM=S, ACC=B)),
+        ("SPACE", dict(K="x...........x...", TH="..x.....x.......", TM=".....x.....x....", CR="x...............", CH=E, ACC="x.......x.......")),
+        ("BOOM", dict(K="x.......x.......", CR="x.......x.......", S="....x.......x...", CH=E, ACC=B)),
+    ],
+    "FM": [
+        ("FM POP", dict(K="x.....x.x.......", S="....x.......x...", CH=E, CB="..x.......x.....", ACC=B)),
+        ("CITY POP", dict(K="x.....x...x.....", S="....x.......x...", CH=S, OH="..............x.", RIM="...x......x.....", ACC=B)),
+        ("J-POP", dict(K="x...x...x...x...", S="....x.......x...", CH=E, TB="....x.......x...", ACC=B)),
+        ("NEW JACK", dict(K="x..x..x...x.....", S="....x.......x...", CP="....x.......x...", CH="x.xxx.xxx.xxx.xx", ACC=B)),
+        ("GARAGE", dict(K="x.........x.....", S="....x.......x...", CH="..x...x...x...x.", RIM="...x..x..x....x.", ACC=B)),
+        ("2-STEP", dict(K="x......x..x.....", S="....x.......x...", CH="x.xxx.x.x.xxx.x.", CB=".......x........", ACC=B)),
+        ("GLITCH", dict(K="x..x.x....x..x..", S="....x...x...x..x", CH="xx.x.xx.xx.x.xx.", TB="..x...........x.", ACC=B)),
+        ("BELL HOUSE", dict(K=B, CP="....x.......x...", CH=OFF, CB="x..x..x...x..x..", ACC=B)),
+        ("MINIMAL", dict(K=B, RIM="...x.....x....x.", CH=OFF, TB="......x.......x.", ACC=B)),
+        ("FUTURE FUNK", dict(K="x.x...x...x.....", S="....x.......x...", CP="....x.......x...", CH=S, OH="......x.......x.", ACC=B)),
+        ("SYNTHWAVE", dict(K="x...x...x...x...", S="....x.......x...", CH=E, CR="x...............", ACC=B)),
+        ("TRAP", dict(K="x.........x.....", S="........x.......", CH="x.x.x.xxx.x.xxxx", ACC="x.......x.......")),
+        ("DEEP HOUSE", dict(K=B, CP="....x.......x...", CH="..x...x...x...x.", RD=E, ACC=B)),
+        ("TECH HOUSE", dict(K=B, CP="....x.......x...", CH=S, OH=OFF, RIM="..x.......x..x..", ACC=B)),
+        ("GAMELAN", dict(K="x.......x.......", CB="x.x..x.x.x..x.x.", RIM="..x...x...x...x.", CR="x...............", TB="....x.......x...", ACC=B)),
+        ("DUB", dict(K="x.......x.......", S="........x.......", RIM="....x.......x...", CH=E, CR="x...............", ACC="........x.......")),
+    ],
+}
+
+
+def _or(a, b):
+    return "".join("x" if "x" in (p, q) else "." for p, q in zip(a, b))
+
+
+def _variants(lines):
+    """main, variation, fill, break of one groove (role lines)"""
+    v1 = dict(lines)
+    v2 = dict(lines)                          # variation: a pickup kick, an open hat, the snare's ghost
+    v2["K"] = _or(lines.get("K", "." * 16), "..............x.")
+    v2["OH"] = _or(lines.get("OH", "." * 16), "......x.........")
+    if "S" in lines:
+        v2["S"] = _or(lines["S"], ".......x........")
+    f = {r: p[:12] + "...." for r, p in lines.items() if r not in ("CR",)}   # fill: the last beat a roll
+    f["K"] = lines.get("K", "." * 16)[:12] + "x..."
+    f["TH"], f["TM"], f["TL"] = "............x...", ".............x..", "..............xx"
+    f["S"] = lines.get("S", "." * 16)[:12] + "..x."
+    f["ACC"] = lines.get("ACC", B)[:12] + "x.xx"
+    br = {r: p for r, p in lines.items() if r in ("CH", "OH", "RD", "TB", "CB", "RIM", "P1")}   # break: no kick, no snare
+    br["K"] = "x..............."
+    br["CR"] = "x..............."
+    br["ACC"] = "x..............."
+    return v1, v2, f, br
+
+
+def kit_bank(kit):
+    out = []
+    for name, lines in G[kit]:
+        for suffix, v in zip((" 1", " 2", " FILL", " BRK"), _variants(lines)):
+            d = {}
+            for role, pat in v.items():
+                code = "ACC" if role == "ACC" else ROLE[kit][role]
+                d[code] = _or(d.get(code, "." * 16), pat)
+            n = name + suffix
+            if len(n) > 13:
+                n = name[:13 - len(suffix)] + suffix
+            out.append((n, d))
+    assert len(out) == 64, (kit, len(out))
+    return out
+
+
+def rows_of(bank, codes):
+    rows, names, resolved = [], [], []
+    for name, lines in bank:
         assert len(name) <= 13, name
         steps = [0] * 16
         for code, pat in lines.items():
             if not pat:
                 continue
             assert len(pat) == 16 and set(pat) <= set("x."), (name, code, pat)
-            steps[CODES.index(code)] = sum(1 << i for i, c in enumerate(pat) if c == "x")
-        for s in range(16):              # the 727's pairs share a voice: one hit per group per step, as on the
-            for i in range(15):          # 727 (the sparser line keeps the step, the busier one gives it up)
+            steps[15 if code == "ACC" else codes.index(code)] |= sum(1 << i for i, c in enumerate(pat) if c == "x")
+        for s in range(16):              # the pairs share a voice: one hit per group per step (the sparser line
+            for i in range(15):          # keeps the step, the busier one gives it up)
                 for j in range(i + 1, 15):
                     if GROUP[i] == GROUP[j] and steps[i] >> s & 1 and steps[j] >> s & 1:
                         lose = i if bin(steps[i]).count("1") > bin(steps[j]).count("1") else j
                         steps[lose] &= ~(1 << s)
-                        resolved.append(f"{name} {s + 1}: {CODES[lose]}")
+                        resolved.append(f"{name} {s + 1}: {codes[lose]}")
         rows.append(steps)
         names.append(name)
-    if errs:
-        sys.exit("\n".join(errs))
-    L = ["/* generated by tools/gen_patterns.py - the Drummatic's 64 factory patterns */", "#pragma once",
-         f"static const uint16_t T7_FACTORY[64][16] = {{"]
+    return rows, names, resolved
+
+
+def main(out):
+    assert len(P) == 64, len(P)
+    banks = [("LATIN", P, CODES[:15])] + [(k, kit_bank(k), KIT_CODES[k]) for k in ("DRUMS", "ANALOG", "FM")]
+    rows, names, nres = [], [], 0
+    for kit, bank, codes in banks:
+        r, n, res = rows_of(bank, codes)
+        rows += r
+        names += n
+        nres += len(res)
+    L = ["/* generated by tools/gen_patterns.py - the Drummatic's factory patterns: 4 banks of 64 (A LATIN, B DRUMS,",
+         " * C ANALOG, D FM) */", "#pragma once",
+         f"static const uint16_t T7_FACTORY[{len(rows)}][16] = {{"]
     for n, r in zip(names, rows):
         L.append("    {" + ", ".join(f"0x{v:04X}" for v in r) + f"}},   /* {n} */")
     L.append("};")
-    L.append("static const char *const T7_PAT_NAME[64] = {")
-    for i in range(0, 64, 4):
+    L.append(f"static const char *const T7_PAT_NAME[{len(names)}] = {{")
+    for i in range(0, len(names), 4):
         L.append("    " + " ".join(f'"{n}",' for n in names[i:i + 4]))
     L.append("};")
     Path(out).write_text("\n".join(L) + "\n")
-    print(f"{out}: 64 patterns ({len(resolved)} shared-voice hits given up)")
+    print(f"{out}: {len(rows)} patterns ({nres} shared-voice hits given up)")
 
 
 if __name__ == "__main__":
