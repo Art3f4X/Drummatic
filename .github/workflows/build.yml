@@ -1,0 +1,77 @@
+name: build-fwsc
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install Pillow
+      - name: JieLi toolchain
+        run: sh tools/get_toolchain.sh "$HOME/.jieli"
+      - name: JieLi AC79 SDK (3 files used)
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+            https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
+          cd "$HOME/fw-AC79_AIoT_SDK" && git sparse-checkout set cpu/wl82/tools
+          ls -la cpu/wl82/tools/uboot.boot
+      - name: Build
+        env:
+          DRUM_PACKAGE: "1"
+          DRUM_SITE: "0"
+        run: set -o pipefail; mkdir -p build && ./build.sh 2>&1 | tee build/build.log
+      - name: Web installers (one page each)
+        run: |
+          python tools/make_installer.py build/felucca-UNTESTED.fwsc build/installer.html "${GITHUB_SHA::7}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tr727-fwsc
+          path: |
+            build/*.fwsc
+            build/build*.log
+            build/installer*.html
+      - name: Publish to the builds branch
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp build/*.fwsc build/build*.log build/installer*.html /tmp/out/ 2>/dev/null || true
+          cd /tmp/out
+          git init -q -b builds && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "build ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" builds
+  exe:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install mido python-rtmidi pyinstaller
+      - uses: actions/download-artifact@v4
+        with:
+          name: tr727-fwsc
+          path: build
+      - name: Windows installer (one .exe, the package inside)
+        shell: bash
+        run: |
+          cp build/felucca-UNTESTED.fwsc tools/70727-rhythm.fwsc
+          pyinstaller --onefile --windowed --name 70727-installer --paths tools \
+            --add-data "tools/70727-rhythm.fwsc;." --hidden-import mido.backends.rtmidi tools/exe_installer.py
+          ls -la dist
+      - name: Add it to the builds branch
+        shell: bash
+        run: |
+          git fetch -q origin builds && git checkout -q -B builds origin/builds
+          cp dist/70727-installer.exe .
+          git add 70727-installer.exe
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "exe ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" builds
