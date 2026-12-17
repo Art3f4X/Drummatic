@@ -1300,8 +1300,8 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
 
 /* ------------------------------------------------------------------ LEDs --- */
 
-/* the LEDs out: lit ones full; the 12 buttons top right (FX .. REC) unlit: a faint glow (led_dim.c, DIM LO's ~3 %,
- * the lowest the dimming has), the rest dark */
+/* the LEDs out: lit ones full; the 12 buttons top right (FX .. REC) unlit: 10 % (led_dim.c's mid layer, lit in 2
+ * frames of 20: no CPU, unlike the glow), the rest dark */
 static void t7_leds_out(const uint8_t *nl)
 {
     uint32_t lay[FM1_NCOL] = {0}, b, c;
@@ -1321,9 +1321,10 @@ static void t7_leds_out(const uint8_t *nl)
             continue;
         bit = 1u << (q & 7u);
         if (!(nl[q >> 3] & bit))
-            lay[q >> 3] |= bit << 16;
+            lay[q >> 3] |= bit << 8;
     }
-    led_glow_w = LED_GLOW_LO;
+    led_mid_ph = 1u | 1u << 10;                        /* frames 0 and 10 of 20: 10 % */
+    led_glow_w = 0;
     led_br_on = 0;
     for (c = 0; c < FM1_NCOL; c++)
         led_lay[c] = lay[c];                           /* one store per column (led_dim.c) */
