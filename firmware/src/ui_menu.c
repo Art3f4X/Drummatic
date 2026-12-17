@@ -279,17 +279,41 @@ static void menu_close(void)
     go_home();                                         /* HOME in the mode last shown */
 }
 
-/* the start screen (main.c fm1_main, right after lcd_init; spec 2026-10-19-md-ui §9a): the VU mark still on its
- * downbeat frame, HORTATOR under it, in the stored theme; two bands of 120 rows (the canvas holds 124) */
+/* the start screen (main.c fm1_main, right after lcd_init): Drummatic's logo on cream, its letters in the four
+ * kits' colours (LATIN blue, DRUMS orange, ANALOG yellow, FM violet) on a dark band, the kits' blocks under it;
+ * two bands of 120 rows (the canvas holds 124) */
 static void draw_boot_title(void)
 {
+    static const char *const NAME = "DRUMMATIC", *const SUB = "SYNTH DRUM MACHINE";
+    const uint16_t cream = RGB(0xFF, 0xEF, 0xC4), ink = RGB(0x20, 0x20, 0x20);
+    const uint16_t kc[4] = {RGB(0x2E, 0xB1, 0xE3), RGB(0xD2, 0x6E, 0x4F), RGB(0xF2, 0xC8, 0x1E), RGB(0xA8, 0x7C, 0xE8)};
+    static const char *const KN[4] = {"LATIN", "DRUMS", "ANALOG", "FM"};
     uint32_t pass;
+    int32_t sc = md_text_w(&MD_F3, 4, NAME) <= 216 ? 4 : 3;
     for (pass = 0; pass < 2u; pass++) {
-        cv_begin_at(240, 120, pass * 120u, C_BG);
+        int32_t x, k;
+        uint32_t i;
+        char ch[2] = {0, 0};
+        cv_begin_at(240, 120, pass * 120u, cream);
         cv_oy = -(int32_t)(pass * 120u);             /* (drawn in screen rows) */
-        cv_vu(48, 34, 0, 0, 0);
-        md_text(120 - md_text_w(&MD_F3, 3, "DRUMMATIC") / 2, 164, &MD_F3, 3, "DRUMMATIC", C_INK);   /* the boot title */
-        cv_frame(0, 0, 240, 240, C_INK);
+        for (k = 0; k < 4; k++)                        /* the four kits' colours: a strip on top */
+            cv_rect(k * 60, 0, 60, 8, kc[k]);
+        cv_rect(0, 62, 240, 52, ink);                  /* the logo: a dark band, each letter a kit's colour */
+        x = 120 - md_text_w(&MD_F3, sc, NAME) / 2;
+        for (i = 0; NAME[i]; i++) {
+            ch[0] = NAME[i];
+            md_text(x, 88 - 5 * sc / 2, &MD_F3, sc, ch, kc[i % 4u]);
+            x += md_text_w(&MD_F3, sc, ch) + sc;
+        }
+        md_text(120 - md_text_w(&MD_F3, 1, SUB) / 2, 126, &MD_F3, 1, SUB, ink);
+        for (k = 0; k < 4; k++) {                      /* the kits: their blocks and names */
+            int32_t bx = 12 + k * 56;
+            cv_rect(bx, 150, 48, 48, kc[k]);
+            cv_frame(bx, 150, 48, 48, ink);
+            md_text(bx + 24 - md_text_w(&MD_F3, 1, KN[k]) / 2, 206, &MD_F3, 1, KN[k], ink);
+        }
+        for (k = 0; k < 4; k++)
+            cv_rect(k * 60, 232, 60, 8, kc[k]);
         cv_oy = 0;
         cv_blit(0, pass * 120u);
     }
