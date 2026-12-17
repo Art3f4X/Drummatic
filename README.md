@@ -9,7 +9,7 @@ It replaces the FM-1's firmware (built on [Hortator](https://github.com/deadacti
 
 ## 1. Install (2 minutes)
 
-### **[▶ Install in your browser](https://koelcell.github.io/Drummatic/)**
+### **[▶ Install in your browser](https://art3f4x.github.io/Drummatic/)**
 
 1. Open the link above in **Chrome, Edge or Brave** on a computer.
 2. Plug the FM-1 into the computer with a USB data cable.
