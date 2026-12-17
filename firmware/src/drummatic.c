@@ -1625,8 +1625,10 @@ static void t7_init(void)
         t7.fp[g / 4u][g % 4u] = T7_FXP[g / 4u][g % 4u].def;
     if (t7_load())
         t7.saved_crc = t7_crc();                       /* as saved */
-    else
+    else {
         t7_factory();                                  /* nothing saved yet: the factory bank (unsaved) */
+        t7_set_kit(0);                                 /* and every key its own sound of kit 1 (not all sound 1) */
+    }
     t7.ready = 1;
 }
 #undef T7_GX
