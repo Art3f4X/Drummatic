@@ -1190,28 +1190,38 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
         for (j = 0; j < 4; j++)
             if (d[j]) {
                 t7.syn[t7.sel][j] = (uint8_t)clamp((int32_t)t7.syn[t7.sel][j] + d[j], 0, 30);
-                t7.dirty = 1;                          /* (no audition: the next hit has it) */
+                t7.dirty = 1;
+                if (!t7.playing)                       /* stopped: hear the selected sound (playing: the next hit) */
+                    t7.audition = (int8_t)t7.sel;
             }
     } else if (t7.sel < T7_INST) {
         s = panel_enc(EN_K1);
         if (s) {
             t7.level[t7.sel] = (uint8_t)clamp(t7.level[t7.sel] + s, 0, 30);
             t7.dirty = 1;
+            if (!t7.playing)
+                t7.audition = (int8_t)t7.sel;
         }
         s = panel_enc(EN_K2);
         if (s) {
             t7.tune[t7.sel] = (int8_t)clamp(t7.tune[t7.sel] + s, -24, 24);
             t7.dirty = 1;
+            if (!t7.playing)                       /* stopped only: the selected sound */
+                t7.audition = (int8_t)t7.sel;
         }
         s = panel_enc(EN_K3);
         if (s) {
             t7.decay[t7.sel] = (uint8_t)clamp(t7.decay[t7.sel] + s, 0, 30);
             t7.dirty = 1;
+            if (!t7.playing)                       /* stopped only: the selected sound */
+                t7.audition = (int8_t)t7.sel;
         }
         s = panel_enc(EN_K4);
         if (s) {
             t7.cut[t7.sel] = (uint8_t)clamp(t7.cut[t7.sel] + s, 0, 30);
             t7.dirty = 1;
+            if (!t7.playing)                       /* stopped only: the selected sound */
+                t7.audition = (int8_t)t7.sel;
         }
     } else {
         enc_take(panel.enc[EN_K1]);
