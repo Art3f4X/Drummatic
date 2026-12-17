@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""70727 Rhythm: the double-click Windows installer. One window, one Install button.
+"""Drummatic: the double-click Windows installer. One window, one Install button.
 
-PyInstaller bundles this, fm1_install.py and the package (70727-rhythm.fwsc). Retries "FM-1 not found" 3 times.
+PyInstaller bundles this, fm1_install.py and the package (drummatic.fwsc). Retries "FM-1 not found" 3 times.
 """
 import io
 import os
@@ -15,7 +15,7 @@ import mido.backends.rtmidi  # noqa: F401  (PyInstaller: the backend mido loads 
 import fm1_install
 
 HERE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
-PKG = os.path.join(HERE, "70727-rhythm.fwsc")
+PKG = os.path.join(HERE, "drummatic.fwsc")
 BLUE, INK, BG = "#2EB1E3", "#222222", "#E8E8E8"
 
 
@@ -33,12 +33,12 @@ class Out(io.TextIOBase):
 
 def main():
     root = tk.Tk()
-    root.title("70727 Rhythm installer")
+    root.title("Drummatic installer")
     root.configure(bg=BG)
     root.geometry("440x260")
     root.resizable(False, False)
     tk.Frame(root, bg=BLUE, height=10).pack(fill="x")
-    tk.Label(root, text="70727 RHYTHM", font=("Segoe UI", 20, "bold"), bg=BG, fg=INK).pack(pady=(14, 0))
+    tk.Label(root, text="DRUMMATIC", font=("Segoe UI", 20, "bold"), bg=BG, fg=INK).pack(pady=(14, 0))
     tk.Label(root, text="Plug the FM-1 into this computer (USB data cable),\nthen press Install.",
              font=("Segoe UI", 10), bg=BG, fg=INK).pack(pady=8)
     status = tk.StringVar(value="Ready.")
@@ -65,7 +65,7 @@ def main():
             say(f"FM-1 not found, trying again ({attempt + 2}/3)...")
             time.sleep(3)
         if rc == 0:
-            say("Done! The FM-1 restarts with 70727 Rhythm. You can close this window.")
+            say("Done! The FM-1 restarts with Drummatic. You can close this window.")
         else:
             msg = err.getvalue().strip().splitlines()
             say("Did not work: " + (msg[-1] if msg else f"code {rc}")

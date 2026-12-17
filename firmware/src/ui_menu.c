@@ -288,7 +288,7 @@ static void draw_boot_title(void)
         cv_begin_at(240, 120, pass * 120u, C_BG);
         cv_oy = -(int32_t)(pass * 120u);             /* (drawn in screen rows) */
         cv_vu(48, 34, 0, 0, 0);
-        md_text(120 - md_text_w(&MD_F3, 3, "70727 RHYTHM") / 2, 164, &MD_F3, 3, "70727 RHYTHM", C_INK);   /* the boot title */
+        md_text(120 - md_text_w(&MD_F3, 3, "DRUMMATIC") / 2, 164, &MD_F3, 3, "DRUMMATIC", C_INK);   /* the boot title */
         cv_frame(0, 0, 240, 240, C_INK);
         cv_oy = 0;
         cv_blit(0, pass * 120u);

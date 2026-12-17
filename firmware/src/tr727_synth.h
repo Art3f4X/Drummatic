@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* 70727 Rhythm: the synth drum engine's tables and kits (tr727.c). No samples: every sound is made from
+/* Drummatic: the synth drum engine's tables and kits (tr727.c). No samples: every sound is made from
  * oscillators (sine, triangle, square, six-square "metal"), 2-operator FM, a noise source and a resonant filter,
  * the way an analog modular patch or a DX-style FM drum is built. Tables made by the formulas beside them. */
 

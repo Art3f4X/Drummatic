@@ -63,15 +63,15 @@ jobs:
       - name: Windows installer (one .exe, the package inside)
         shell: bash
         run: |
-          cp build/felucca-UNTESTED.fwsc tools/70727-rhythm.fwsc
-          pyinstaller --onefile --windowed --name 70727-installer --paths tools \
-            --add-data "tools/70727-rhythm.fwsc;." --hidden-import mido.backends.rtmidi tools/exe_installer.py
+          cp build/felucca-UNTESTED.fwsc tools/drummatic.fwsc
+          pyinstaller --onefile --windowed --name Drummatic-installer --paths tools \
+            --add-data "tools/drummatic.fwsc;." --hidden-import mido.backends.rtmidi tools/exe_installer.py
           ls -la dist
       - name: Add it to the builds branch
         shell: bash
         run: |
           git fetch -q origin builds && git checkout -q -B builds origin/builds
-          cp dist/70727-installer.exe .
-          git add 70727-installer.exe
+          cp dist/Drummatic-installer.exe .
+          git add Drummatic-installer.exe
           git -c user.name=ci -c user.email=ci@localhost commit -qm "exe ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" builds

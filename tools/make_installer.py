@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""70727 Rhythm: one self-contained web installer page (Web MIDI, Chrome / Edge).
+"""Drummatic: one self-contained web installer page (Web MIDI, Chrome / Edge).
 
   python tools/make_installer.py build/felucca-UNTESTED.fwsc build/installer.html
 
@@ -24,22 +24,22 @@ function countInstall() {}
 """
 
 REBRAND = [
-    ("<title>Install Hortator</title>", "<title>Install 70727 Rhythm</title>"),
+    ("<title>Install Hortator</title>", "<title>Install Drummatic</title>"),
     ('  <a class="back" href="../../">← Hortator: play it in the browser</a>\n', ""),
-    ('<p class="silk">HORTATOR</p>', '<p class="silk">70727 RHYTHM</p>'),
-    ("<h1>Install Hortator on your FM-1</h1>", "<h1>Install 70727 Rhythm on your FM-1</h1>"),
+    ('<p class="silk">HORTATOR</p>', '<p class="silk">DRUMMATIC</p>'),
+    ("<h1>Install Hortator on your FM-1</h1>", "<h1>Install Drummatic on your FM-1</h1>"),
     ("<p>Drum-machine firmware for the M-VAVE FM-1. It installs over USB from this page, in a few minutes.</p>",
      "<p>A 727 / 707 / LinnDrum / SDS7 style rhythm machine for the M-VAVE FM-1. It installs over USB from this"
      " page, in a few minutes.</p>"),
     ("<p>Hortator by DEADACTIVE, built on Felucca by Leo Kuroshita (@kurogedelic),",
-     "<p>70727 Rhythm, built on Hortator by DEADACTIVE and Felucca by Leo Kuroshita (@kurogedelic),"),
+     "<p>Drummatic, built on Hortator by DEADACTIVE and Felucca by Leo Kuroshita (@kurogedelic),"),
     ("Samples: Versilian Studios VSCO-2 Community Edition and\n      VCSL (CC0 1.0).",
      "All sounds are synthesized (oscillators, FM, noise, filters): no samples."),
     ('<p><span data-t="license"></span> <a href="../../source.tar.gz">Source code</a></p>',
      '<p><span data-t="license"></span></p>'),
-    ('risk: "You install Hortator at your own risk', 'risk: "You install 70727 Rhythm at your own risk'),
-    ('done: "Done. The FM-1 restarts with Hortator."', 'done: "Done. The FM-1 restarts with 70727 Rhythm."'),
-    ("say(`Hortator ${meta.version}`);", "say(`70727 Rhythm ${meta.version}: ready`);"),
+    ('risk: "You install Hortator at your own risk', 'risk: "You install Drummatic at your own risk'),
+    ('done: "Done. The FM-1 restarts with Hortator."', 'done: "Done. The FM-1 restarts with Drummatic."'),
+    ("say(`Hortator ${meta.version}`);", "say(`Drummatic ${meta.version}: ready`);"),
     # no Web MIDI: say what to do in this browser (Brave turns it off, Firefox only on https, Safari has none)
     ('  if (!navigator.requestMIDIAccess) { sayK("nomidi"); return; }',
      '  if (!navigator.requestMIDIAccess) { say(noMidiHelp()); return; }'),

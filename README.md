@@ -1,4 +1,4 @@
-# 70727 Rhythm
+# Drummatic
 
 **A TR-727 / TR-707 style drum machine for the M-VAVE FM-1.**
 15 sounds + accent, 16-step XOX sequencer, 64 patterns, 4 synth kits + 4 user kits, performance FX.
@@ -9,10 +9,10 @@ It replaces the FM-1's firmware (built on [Hortator](https://github.com/deadacti
 
 ## 1. Install (2 minutes)
 
-1. **[Download the installer](../../raw/builds/70727-installer.exe)** (Windows).
-2. Plug the FM-1 into your computer with a USB data cable and **double-click `70727-installer.exe`**.
+1. **[Download the installer](../../raw/builds/Drummatic-installer.exe)** (Windows).
+2. Plug the FM-1 into your computer with a USB data cable and **double-click `Drummatic-installer.exe`**.
    (Windows warns about an unknown app? **More info → Run anyway**.)
-3. Click **Install**. Wait for **Done**: the FM-1 restarts with 70727 RHYTHM.
+3. Click **Install**. Wait for **Done**: the FM-1 restarts with DRUMMATIC.
 
 Mac or Linux? **[Download the web installer](../../raw/builds/installer.html)**, open it in Chrome, Edge or Brave
 and click **Install** (allow MIDI when asked).

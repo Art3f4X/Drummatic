@@ -35,7 +35,7 @@ SRC = Path(__file__).resolve().parents[1]
 GENDIR = SRC / "build" / "genwav"
 CACHE = SRC / "build" / "gen_samples.cache"
 CC0 = SRC / "assets" / "samples-cc0"
-# 70727 Rhythm has no sample kits: every sound is synthesized (firmware/src/tr727_synth.h). A kit here would be
+# Drummatic has no sample kits: every sound is synthesized (firmware/src/tr727_synth.h). A kit here would be
 # (name, folder of 15 WAVs in key order, layout, rate, max seconds); the list is empty and TR7_NKIT is 0.
 TR7_KITS = []
 TR7_NKIT_MAX = 0
