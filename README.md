@@ -1,9 +1,10 @@
 # Drummatic
 
-**A synth drum machine for the M-VAVE FM-1, in the spirit of the classic 80s rhythm computers.**
+**We present to you... A synth drum machine for the M-VAVE FM-1, in the spirit of the classic 80s rhythm computers.**
 15 sounds + accent, 16-step XOX sequencer, 64 patterns, 4 synth kits + 4 user kits, performance FX.
 No samples: every sound is synthesized.
-It replaces the FM-1's firmware (built on [Hortator](https://github.com/deadactive/hortator) / Felucca, GPL-3.0).
+It replaces the FM-1's firmware 
+(built on [Hortator](https://github.com/deadactive/hortator) / Felucca, GPL-3.0).
 
 ---
 
