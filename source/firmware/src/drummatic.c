@@ -542,14 +542,17 @@ static void t7_syn_hit(t7_voice_t *v, const t7_syn_t *P, uint32_t inst)
     int32_t ds = (30 - (int32_t)t7.decay[inst]) / 2, tl = P->tlev, nlv, sw, fi, nc, kq, g;
     int64_t den;
     uint32_t f16, r;
-    nlv = clamp((int32_t)P->nlev * kn[0] / 15, 0, 255);           /* SNAP: the noise */
-    sw = (int32_t)P->sweep * kn[1] / 15;                          /* SWEEP: the pitch drop */
-    fi = clamp((int32_t)P->fmi * kn[2] / 15, 0, 255);             /* FM: the index (metal: its level) */
-    nc = clamp((int32_t)P->ncut + ((int32_t)kn[3] - 15), 0, 31);   /* COLOR: the filter */
+    /* the knobs add to the kit's sound (15 = as is), so they work on every sound, also one without noise, sweep
+     * or FM of its own */
+    int32_t k0 = (int32_t)kn[0] - 15, k1 = (int32_t)kn[1] - 15, k2 = (int32_t)kn[2] - 15, k3 = (int32_t)kn[3] - 15;
+    nlv = clamp((int32_t)P->nlev + k0 * 14, 0, 255);              /* SNAP: the noise, louder ... */
+    sw = clamp((int32_t)P->sweep + k1 * 2, 0, 48);                /* SWEEP: the pitch drop, 0..48 semitones */
+    fi = clamp((int32_t)P->fmi + k2 * 14, 0, 255);                /* FM: the index (metal: its level) */
+    nc = clamp((int32_t)P->ncut + k3, 0, 31);                     /* COLOR: the filter */
     v->syn = 1;
     v->wave = P->wave;
     v->nmode = P->nmode;
-    v->fmr = P->fmr;
+    v->fmr = (uint8_t)(P->fmr || k2 <= 0 ? P->fmr : 6);           /* (FM up on a sound without: ratio 1.5) */
     f16 = (uint32_t)(((uint64_t)P->freq * pow2_q16((int32_t)t7.tune[inst] * 16)));   /* Hz, Q16 */
     v->binc = (uint32_t)(((uint64_t)f16 * 97392u) >> 16);       /* 2^32 / 44100 per Hz */
     r = sw ? pow2_q16(sw * 16) : 65536u;
@@ -558,13 +561,14 @@ static void t7_syn_hit(t7_voice_t *v, const t7_syn_t *P, uint32_t inst)
         v->sinc = (uint32_t)(si > 0x7FFFFFFFu ? 0x7FFFFFFFu : si);
     }
     v->pe = 32767;
-    v->pk = T7S_DK[clamp((int32_t)P->sdec - ds, 0, 31)];
+    v->pk = T7S_DK[clamp((int32_t)P->sdec - ds + (k1 > 0 ? k1 / 3 : 0), 0, 31)];   /* (SWEEP up: a longer drop) */
     v->minc0 = 681743u;                                          /* 7 Hz: the vibrato (FM ratio 0) */
     v->imax = fi;
     v->ie = 32767;
-    v->ik = P->fmd ? T7S_DK[clamp((int32_t)P->fmd - ds, 0, 31)] : 65536;
+    v->ik = P->fmd ? T7S_DK[clamp((int32_t)P->fmd - ds, 0, 31)]
+                   : P->fmi ? 65536 : T7S_DK[clamp((int32_t)P->tdec - ds, 0, 31)];   /* (added FM: dies with the tone) */
     if (v->wave >= T7W_METAL) {                                  /* metal: through the filter, the noise's env */
-        tl = clamp(tl * kn[2] / 15, 0, 255);
+        tl = clamp(tl * kn[2] / 15, 0, 255);           /* (metal: FM is its level) */
         v->ml = tl;
         v->nl = nlv;
         v->nfull = (tl | nlv) ? 1 << 30 : 0;
@@ -577,7 +581,7 @@ static void t7_syn_hit(t7_voice_t *v, const t7_syn_t *P, uint32_t inst)
     }
     v->ne = v->nfull;
     v->ak = T7S_DK[clamp((int32_t)P->tdec - ds, 0, 31)];
-    v->nk = T7S_DK[clamp((int32_t)P->ndec - ds, 0, 31)];
+    v->nk = T7S_DK[clamp((int32_t)P->ndec - ds + (k0 > 0 ? k0 / 2 : 0), 0, 31)];   /* ... and longer (SNAP up) */
     v->ac = v->ae >> 8;
     v->nc = v->ne >> 8;
     v->astep = v->nstep = 0;
@@ -1186,8 +1190,7 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
         for (j = 0; j < 4; j++)
             if (d[j]) {
                 t7.syn[t7.sel][j] = (uint8_t)clamp((int32_t)t7.syn[t7.sel][j] + d[j], 0, 30);
-                t7.audition = (int8_t)t7.sel;
-                t7.dirty = 1;
+                t7.dirty = 1;                          /* (no audition: the next hit has it) */
             }
     } else if (t7.sel < T7_INST) {
         s = panel_enc(EN_K1);
