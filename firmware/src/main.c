@@ -142,11 +142,19 @@ static void fm1_main(void)
         panel_setup();                        /* OCT- + OCT+ held at power-on */
         settings_save();
     }
-    {                                               /* the start screen: 3 s in all, the watchdog fed */
-        uint32_t t;
-        for (t = 0; t < 30u; t++) {
+    {                                               /* the start screen: 5 s, or until a button or key */
+        uint32_t t, held = fm1_in.buttons, keys = fm1_in.notes;   /* (held at power-on: not a skip) */
+        for (t = 0; t < 100u; t++) {
             fm1_wdt_feed();
-            fm1_delay_ms(99);
+            fm1_delay_ms(50);
+            if ((fm1_in.buttons & ~held) || (fm1_in.notes & ~keys))
+                break;
+            held &= fm1_in.buttons;                 /* (let go: a new press skips) */
+            keys &= fm1_in.notes;
+        }
+        for (t = 0; t < 40u && ((fm1_in.buttons & ~held) || (fm1_in.notes & ~keys)); t++) {
+            fm1_wdt_feed();                         /* the skipping press: let go first, so it plays nothing */
+            fm1_delay_ms(50);
         }
     }
     lcd_fill(0, 0, 240, 240, C_BLACK);

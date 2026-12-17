@@ -23,6 +23,23 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 
 ---
 
+## How to play: every control at a glance
+
+![Drummatic controls on the FM-1](docs/controls.svg)
+
+**Key combos**
+
+- **SEL + white key**: pick the sound to edit (key 16 = ACCENT)
+- **SEL + PRESETS**: shuffle 0–6
+- **SEL + OCT− / OCT+**: jump a bank of 16 patterns
+- **SEL + SAVE**: reload the 64 factory patterns
+- **LFO, then SAVE, then key 5–8**: save your own kit
+- **top black key (hold) + white key**, then **ALGORITHM** / **PRESETS**: give that key any sound from any kit
+- **REC (hold 1 s)**: clear the selected sound's line
+- **OCT− + OCT+ held at power-on**: panel setup
+
+---
+
 ## 2. The basics
 
 | Do this | Result |

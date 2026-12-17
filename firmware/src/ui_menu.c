@@ -287,7 +287,6 @@ static void draw_boot_title(void)
     static const char *const NAME = "DRUMMATIC", *const SUB = "SYNTH DRUM MACHINE";
     const uint16_t cream = RGB(0xFF, 0xEF, 0xC4), ink = RGB(0x20, 0x20, 0x20);
     const uint16_t kc[4] = {RGB(0x2E, 0xB1, 0xE3), RGB(0xD2, 0x6E, 0x4F), RGB(0xF2, 0xC8, 0x1E), RGB(0xA8, 0x7C, 0xE8)};
-    static const char *const KN[4] = {"LATIN", "DRUMS", "ANALOG", "FM"};
     uint32_t pass;
     int32_t sc = md_text_w(&MD_F3, 4, NAME) <= 216 ? 4 : 3;
     for (pass = 0; pass < 2u; pass++) {
@@ -306,11 +305,10 @@ static void draw_boot_title(void)
             x += md_text_w(&MD_F3, sc, ch) + sc;
         }
         md_text(120 - md_text_w(&MD_F3, 1, SUB) / 2, 126, &MD_F3, 1, SUB, ink);
-        for (k = 0; k < 4; k++) {                      /* the kits: their blocks and names */
+        for (k = 0; k < 4; k++) {                      /* the kits: their colour blocks */
             int32_t bx = 12 + k * 56;
-            cv_rect(bx, 150, 48, 48, kc[k]);
-            cv_frame(bx, 150, 48, 48, ink);
-            md_text(bx + 24 - md_text_w(&MD_F3, 1, KN[k]) / 2, 206, &MD_F3, 1, KN[k], ink);
+            cv_rect(bx, 156, 48, 48, kc[k]);
+            cv_frame(bx, 156, 48, 48, ink);
         }
         for (k = 0; k < 4; k++)
             cv_rect(k * 60, 232, 60, 8, kc[k]);
