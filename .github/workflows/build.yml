@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+defaults:
+  run:
+    working-directory: source        # all the code lives in source/
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -36,9 +39,9 @@ jobs:
         with:
           name: drummatic-fwsc
           path: |
-            build/*.fwsc
-            build/build*.log
-            build/installer*.html
+            source/build/*.fwsc
+            source/build/build*.log
+            source/build/installer*.html
       - name: Publish to the builds branch
         if: always()
         run: |
@@ -61,7 +64,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: drummatic-fwsc
-          path: build
+          path: source/build
       - name: Windows installer (one .exe, the package inside)
         shell: bash
         run: |
@@ -71,9 +74,11 @@ jobs:
           ls -la dist
       - name: Add it to the builds branch
         shell: bash
+        working-directory: .
         run: |
-          git fetch -q origin builds && git checkout -q -B builds origin/builds
-          cp dist/Drummatic-installer.exe .
+          cp source/dist/Drummatic-installer.exe "$RUNNER_TEMP/"
+          git fetch -q origin builds && git checkout -q -f -B builds origin/builds
+          cp "$RUNNER_TEMP/Drummatic-installer.exe" .
           git add Drummatic-installer.exe
           git -c user.name=ci -c user.email=ci@localhost commit -qm "exe ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" builds

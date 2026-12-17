@@ -25,7 +25,7 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 
 ## How to play: every control at a glance
 
-![Drummatic controls on the FM-1](docs/controls.svg?v=2)
+![Drummatic controls on the FM-1](source/docs/controls.svg?v=3)
 
 **Key combos**
 
@@ -215,22 +215,22 @@ Press **FX** again to go back to the sound knobs. FX settings are not saved.
 Every push to this repo builds automatically on GitHub Actions (`.github/workflows/build.yml`) and puts the
 result on the `builds` branch. No local toolchain needed.
 
-Locally (Linux / WSL): `tools/get_toolchain.sh`, then `DRUM_PACKAGE=1 DRUM_SITE=0 ./build.sh`.
+All the code is in `source/`. Locally (Linux / WSL), in `source/`: `tools/get_toolchain.sh`, then `DRUM_PACKAGE=1 DRUM_SITE=0 ./build.sh`.
 
 Where things live:
 
 | File | What |
 |---|---|
-| `firmware/src/drummatic.c` | the whole drum machine: sequencer, voices, screen, controls, saving |
-| `tools/gen_patterns.py` | the 64 factory patterns (`x...x...` strings) → `drummatic_patterns.h` |
-| `firmware/src/drummatic_synth.h` | the synth engine's tables and the 4 kits (60 sounds, one line each) |
+| `source/firmware/src/drummatic.c` | the whole drum machine: sequencer, voices, screen, controls, saving |
+| `source/tools/gen_patterns.py` | the 64 factory patterns (`x...x...` strings) → `drummatic_patterns.h` |
+| `source/firmware/src/drummatic_synth.h` | the synth engine's tables and the 4 kits (60 sounds, one line each) |
 
 ---
 
 ## Credits
 
 - Firmware base: Hortator (DEADACTIVE) on Felucca (Leo Kuroshita, Hügelton Instruments), GPL-3.0 — see
-  [README-HORTATOR.md](README-HORTATOR.md) and [LICENSE](LICENSE).
+  [README-HORTATOR.md](source/README-HORTATOR.md) and [LICENSE](LICENSE).
 - All sounds are synthesized by this firmware: no samples are included.
 - Inspired by classic drum machines; not affiliated with Roland, Linn or Simmons.
 
@@ -246,5 +246,5 @@ Each sound is built like an analog modular patch, or a DX-style FM drum:
   re-trigger it in bursts.
 - **Envelopes**: tone and noise each have their own exponential decay; DEC shortens both.
 
-All 60 sounds are one line each in `firmware/src/drummatic_synth.h`: change a number, push, and the next build has
+All 60 sounds are one line each in `source/firmware/src/drummatic_synth.h`: change a number, push, and the next build has
 your sound.
