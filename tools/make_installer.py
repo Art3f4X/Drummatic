@@ -29,8 +29,8 @@ REBRAND = [
     ('<p class="silk">HORTATOR</p>', '<p class="silk">DRUMMATIC</p>'),
     ("<h1>Install Hortator on your FM-1</h1>", "<h1>Install Drummatic on your FM-1</h1>"),
     ("<p>Drum-machine firmware for the M-VAVE FM-1. It installs over USB from this page, in a few minutes.</p>",
-     "<p>A 727 / 707 / LinnDrum / SDS7 style rhythm machine for the M-VAVE FM-1. It installs over USB from this"
-     " page, in a few minutes.</p>"),
+     "<p>A synth drum machine for the M-VAVE FM-1: Latin, drums, analog and FM kits, all synthesized. It installs"
+     " over USB from this page, in a few minutes.</p>"),
     ("<p>Hortator by DEADACTIVE, built on Felucca by Leo Kuroshita (@kurogedelic),",
      "<p>Drummatic, built on Hortator by DEADACTIVE and Felucca by Leo Kuroshita (@kurogedelic),"),
     ("Samples: Versilian Studios VSCO-2 Community Edition and\n      VCSL (CC0 1.0).",
