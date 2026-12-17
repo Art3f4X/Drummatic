@@ -266,7 +266,7 @@ static uint32_t t7_bank_crc(void)
 
 static void t7_pack(t7_store_t *d)
 {
-    memset(d, 0, (size_t)((char *)d->steps - (char *)d));   /* (steps: bank A's, kept while another bank is in RAM) */
+    memset(d, 0, (uint32_t)((char *)d->steps - (char *)d));   /* (steps: bank A's, kept while another bank is in RAM) */
     d->magic = T7_MAGIC;
     d->version = 7;                                  /* 2: factory patterns; 3: sounds; 4: synth; 5: knobs 0..30; 6: user kits; 7: banks */
     d->bpm = (uint16_t)t7.bpm;
