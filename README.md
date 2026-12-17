@@ -9,13 +9,17 @@ It replaces the FM-1's firmware (built on [Hortator](https://github.com/deadacti
 
 ## 1. Install (2 minutes)
 
-1. **[Download the installer](../../raw/builds/Drummatic-installer.exe)** (Windows).
-2. Plug the FM-1 into your computer with a USB data cable and **double-click `Drummatic-installer.exe`**.
-   (Windows warns about an unknown app? **More info → Run anyway**.)
-3. Click **Install**. Wait for **Done**: the FM-1 restarts with DRUMMATIC.
+### **[▶ Install in your browser](https://koelcell.github.io/Drummatic/)**
 
-Mac or Linux? **[Download the web installer](../../raw/builds/installer.html)**, open it in Chrome, Edge or Brave
-and click **Install** (allow MIDI when asked).
+1. Open the link above in **Chrome, Edge or Brave** on a computer.
+2. Plug the FM-1 into the computer with a USB data cable.
+3. Click **Install**, allow MIDI when the browser asks, and wait for **Done**. The FM-1 restarts with DRUMMATIC.
+
+Brave: if it says the browser can't install, allow **MIDI devices** in the site settings (icon left of the
+address). Safari can't install firmware; use one of the browsers above.
+
+No browser? **[Download the Windows installer](../../raw/builds/Drummatic-installer.exe)**, double-click it and
+click **Install** (Windows warns about an unknown app? **More info → Run anyway**).
 
 ---
 

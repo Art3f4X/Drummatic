@@ -43,6 +43,8 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/out && cp build/*.fwsc build/build*.log build/installer*.html /tmp/out/ 2>/dev/null || true
+          cp build/installer.html /tmp/out/index.html 2>/dev/null || true   # GitHub Pages: the installer at the site's root
+          touch /tmp/out/.nojekyll
           cd /tmp/out
           git init -q -b builds && git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "build ${GITHUB_SHA}"
