@@ -311,7 +311,8 @@ static void boot_grad(int32_t y0, int32_t h, uint16_t k)
 static void draw_boot_title(void)
 {
     static const char *const NAME = "DRUMMATIC", *const SUB = "SYNTH DRUM MACHINE";
-    const uint16_t cream = RGB(0x20, 0x20, 0x20), ink = RGB(0x20, 0x20, 0x20), lite = RGB(0xED, 0xED, 0xED);  /* the installer page's dark */
+    const uint16_t cream = RGB(0x20, 0x20, 0x20), ink = RGB(0x20, 0x20, 0x20), lite = RGB(0xED, 0xED, 0xED),
+                   band = RGB(0xFF, 0xEF, 0xC4);   /* dark like the installer page; the logo on a cream band */
     const uint16_t kc[4] = {RGB(0xE8, 0x33, 0x2A), RGB(0xF2, 0x8C, 0x28), RGB(0xF2, 0xC8, 0x1E), RGB(0xFF, 0xFF, 0xFF)};
     uint32_t pass;
     int32_t sc = md_text_w(&MD_F3, 4, NAME) <= 216 ? 4 : 3;
@@ -323,7 +324,7 @@ static void draw_boot_title(void)
         cv_oy = -(int32_t)(pass * 120u);             /* (drawn in screen rows) */
         for (k = 0; k < 4; k++)                        /* the four kits' colours: a strip on top */
             { cv_rect(k * 60, 0, 60, 8, kc[k]); cv_frame(k * 60, 0, 60, 8, ink); }
-        cv_rect(0, 62, 240, 52, ink);                  /* the logo: a dark band, each letter a kit's colour */
+        cv_rect(0, 62, 240, 52, band);                 /* the logo: a cream band, its letters one gradient */
         x = 120 - md_text_w(&MD_F3, sc, NAME) / 2;
         for (i = 0; NAME[i]; i++) {
             ch[0] = NAME[i];
