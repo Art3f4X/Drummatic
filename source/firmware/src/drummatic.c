@@ -1526,13 +1526,13 @@ static void t7_scene(int sel_mode)
         int is_sel = t7.sel == a || t7.sel == bb;
         {                                              /* the name square: its sound's machine colour */
             uint16_t ca = a < (int)T7_INST ? T7_LAY_TAG(t7_lay(t7.src_kit[a])) : bg;
-            int32_t w = T7_GX - 3;
+            int32_t w = T7_GX - 3, y0 = r ? cy - 6 : 14, h = cy - 6 + T7_RP - y0;   /* the first: up to the strip */
             if (bb >= 0 && t7.sel == bb)               /* the row's second sound edited: its pack's colour */
                 ca = T7_LAY_TAG(t7_lay(t7.src_kit[bb]));
-            cv_rect(0, cy - 6, w, T7_RP, ca);            /* the whole square: one pack's colour */
+            cv_rect(0, y0, w, h, ca);                  /* the whole square: one pack's colour */
             if (is_sel) {                              /* the row edited: a thick frame */
-                cv_frame(0, cy - 6, w, T7_RP, ink);
-                cv_frame(1, cy - 5, w - 2, T7_RP - 2, ink);
+                cv_frame(0, y0, w, h, ink);
+                cv_frame(1, y0 + 1, w - 2, h - 2, ink);
             }
             {                                          /* the name's ink: the row's VOL (15 ink .. 0 gone) */
                 uint32_t lv = a < (int)T7_INST ? t7.level[a] : 30u;
