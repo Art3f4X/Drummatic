@@ -26,11 +26,11 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 
 ## How to play: every control at a glance
 
-![Drummatic controls on the FM-1](source/docs/controls.svg?v=9)
+![Drummatic controls on the FM-1](source/docs/controls.svg?v=10)
 
 **Key combos**
 
-- **EDIT + white key**: pick the voice to edit (key 16 = ACCENT); KNOB 1–4 then set its VOL / PIT / DEC / CUT
+- **EDIT** (on / off): while on, a white key picks the voice to edit (key 16 = ACCENT) and KNOB 1–4 set that voice's VOL / PIT / DEC / CUT; off, KNOB 1–4 set them for the whole mix
 - **SEL + SELECT knob** or **SEL + white key 1–8**: pick the kit (sound pack; 5–8 your own)
 - **SEL + PRESETS**: shuffle 0–6
 - **SEL + OCT− / OCT+**: switch bank (A LATIN, B DRUMS, C SDS, D FM)
@@ -48,7 +48,7 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 |---|---|
 | **PLAY** | start / stop |
 | **white key 1–16** | step on / off for the selected sound |
-| **hold EDIT + white key** | pick the voice to edit (key 16 = ACCENT) |
+| **EDIT on + white key** | pick the voice to edit (key 16 = ACCENT); press EDIT again to go back to the steps |
 | **hold SEL + turn SELECT** or **+ white key 1–8** | pick the kit (the screen shows the 16 sounds in their kit colours while SEL is held) |
 | **SELECT** knob | pick the sound to edit |
 | **ALGORITHM** knob | tempo 40–240 BPM |
@@ -61,6 +61,9 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 The white-key lights show the selected sound's line, with the playing step running over it.
 
 ### Sound knobs (KNOB 1–4)
+
+EDIT off: the whole mix (every voice at once; the screen's **ALL** line). EDIT on: only the voice being edited
+(shown at the top of the EDIT screen). A voice plays with both: its own setting and the mix's on top.
 
 | 1 | 2 | 3 | 4 |
 |---|---|---|---|
@@ -232,7 +235,8 @@ Press **FX** again to go back to the sound knobs. FX settings are not saved.
 - Row names are short (9 letters, e.g. QUI/CHIME, CAB/MARAC, CRSH/RIDE, TOM5/BOOM) so they fit at the bigger text size.
 - A row's name gets fainter as its VOL goes down: grey-black at 60 and up, gone near 1.
 - Bottom: tempo, selected sound + its 4 knob values, pattern, play state.
-- While EDIT or SEL is held: all 16 sounds in their kit colours (SEL: the kit's name on top).
+- While EDIT is on or SEL is held: all 16 sounds in their kit colours (EDIT: the voice's VOL PIT DEC CUT on top; SEL: the kit's name).
+- **ALL V60 P0 D60 C100** in the MODE box: the whole mix's knobs.
 
 ---
 
