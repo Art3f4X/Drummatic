@@ -279,21 +279,23 @@ static void menu_close(void)
     go_home();                                         /* HOME in the mode last shown */
 }
 
-/* the logo's gradient: the rows y0 .. y0+h-1 (screen), pixels in the key colour k recoloured white at the top
+/* the logo's gradient: the rows y0 .. y0+h-1 (screen), pixels in the key colour k recoloured chrome at the top
  * through yellow and orange to red at the bottom */
 static void boot_grad(int32_t y0, int32_t h, uint16_t k)
 {
-    static const uint8_t S[4][3] = {{0xFF, 0xFF, 0xFF}, {0xF2, 0xC8, 0x1E}, {0xF2, 0x8C, 0x28}, {0xE8, 0x33, 0x2A}};
+    /* chrome on top (bright, a grey dip, a white horizon), then yellow, orange, red */
+    static const uint8_t S[7][3] = {{0xF4, 0xF6, 0xF8}, {0x8A, 0x90, 0x98}, {0xC8, 0xCC, 0xD2}, {0xFF, 0xFF, 0xFF},
+                                    {0xF2, 0xC8, 0x1E}, {0xF2, 0x8C, 0x28}, {0xE8, 0x33, 0x2A}};
     uint16_t sk = swap16(k);
     int32_t y;
     for (y = 0; y < h; y++) {
-        int32_t cy = y0 + y + cv_oy - cv_wy, f = h > 1 ? y * 3 * 256 / (h - 1) : 0, i = f >> 8, t = f & 255, x;
+        int32_t cy = y0 + y + cv_oy - cv_wy, f = h > 1 ? y * 6 * 256 / (h - 1) : 0, i = f >> 8, t = f & 255, x;
         uint32_t c[3], j;
         uint16_t sc;
         if (cy < 0 || cy >= (int32_t)cv_h)
             continue;
-        if (i >= 3) {
-            i = 2;
+        if (i >= 6) {
+            i = 5;
             t = 256;
         }
         for (j = 0; j < 3u; j++)
@@ -328,10 +330,10 @@ static void draw_boot_title(void)
         x = 120 - md_text_w(&MD_F3, sc, NAME) / 2;
         for (i = 0; NAME[i]; i++) {
             ch[0] = NAME[i];
-            {                                          /* a dark outline, 2 px round */
+            {                                          /* a thick dark contour, 4 px round */
                 int32_t dx, dy;
-                for (dy = -2; dy <= 2; dy += 2)
-                    for (dx = -2; dx <= 2; dx += 2)
+                for (dy = -4; dy <= 4; dy += 2)
+                    for (dx = -4; dx <= 4; dx += 2)
                         if (dx || dy)
                             md_text(x + dx, 88 - 5 * sc / 2 + dy, &MD_F3, sc, ch, ink);
             }
