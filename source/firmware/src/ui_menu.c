@@ -328,6 +328,13 @@ static void draw_boot_title(void)
         x = 120 - md_text_w(&MD_F3, sc, NAME) / 2;
         for (i = 0; NAME[i]; i++) {
             ch[0] = NAME[i];
+            {                                          /* a dark outline, 2 px round */
+                int32_t dx, dy;
+                for (dy = -2; dy <= 2; dy += 2)
+                    for (dx = -2; dx <= 2; dx += 2)
+                        if (dx || dy)
+                            md_text(x + dx, 88 - 5 * sc / 2 + dy, &MD_F3, sc, ch, ink);
+            }
             md_text(x, 88 - 5 * sc / 2, &MD_F3, sc, ch, RGB(0xF8, 0x00, 0xF8));   /* key colour: the gradient */
             x += md_text_w(&MD_F3, sc, ch) + sc;
         }
