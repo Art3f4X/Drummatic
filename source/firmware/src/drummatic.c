@@ -6,7 +6,7 @@
  *
  *   (the firmware's only mode: Hortator's pages are not reachable)
  *   white key ............... step on / off for the selected instrument
- *   SCL held + white key .... select the instrument (727 key order: HI/LOW BONGO .. STAR CHIME, key 16 = ACCENT)
+ *   EDIT (or SCL) held + key  select the instrument (727 key order: HI/LOW BONGO .. STAR CHIME, key 16 = ACCENT)
  *   PLAY .................... start / stop
  *   OCT- / OCT+ ............. pattern - / + (64: A1..D16; with SEL held: a bank of 16 down / up)
  *   SAVE .................... all 64 patterns and the sound settings to flash (while playing: at the next stop);
@@ -1203,6 +1203,7 @@ static void t7_fx_globals(void)
 /* ------------------------------------------------------------------ input --- */
 
 static int t7_held(uint32_t label) { return (fm1_in.buttons >> panel.btn[label]) & 1u; }
+static int t7_edit_held(void) { return t7_held(B_EDIT) || t7_held(B_SCL); }   /* EDIT (or SEL) + key: the voice */
 
 static void t7_pat_name(char *b, uint32_t pat)      /* "A1" .. "A64": the bank's letter */
 {
@@ -1382,7 +1383,7 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
                 if (t7.sel < T7_INST)
                     t7.audition = (int8_t)t7.sel;
             }
-        } else if (t7_held(B_SCL)) {                   /* SEL + key: the instrument */
+        } else if (t7_edit_held()) {                   /* EDIT + key: the voice to edit */
             t7.sel = (uint8_t)k;
             if (k < T7_INST)
                 t7.audition = (int8_t)k;
@@ -1554,13 +1555,14 @@ static int t7_leds(void)
         return 0;
     led_put(nl, panel.btn[B_PLAY], t7.playing && !(t7.step & 3u));   /* the beat: steps 1 5 9 13 */
     led_put(nl, panel.btn[B_SCL], t7_held(B_SCL));
+    led_put(nl, panel.btn[B_EDIT], t7_held(B_EDIT));
     for (k = 0; k < 16u; k++) {
         int on;
         if (t7.kitpage && t7.storing)
             on = k >= T7_NKITS && k < T7_NLIST;        /* SAVE: where it can go */
         else if (t7.kitpage)
             on = k == t7.kit;                          /* the kit picked */
-        else if (t7_held(B_SCL) || t7.picking)
+        else if (t7_edit_held() || t7.picking)
             on = k == t7.sel;                          /* the instrument picked */
         else
             on = ((line >> k) & 1u) != (t7.playing && k == t7.step);   /* the line, the playing step inverted */
@@ -1804,7 +1806,7 @@ static void t7_scene(int sel_mode)
             t7_tx(4 + t7_tw(1, b), T7_INFO_Y - 3, 1, t7_snd_name(t7.sel), ink);
             t7_tx(236 - t7_tw(1, "ALGO / PRESET"), T7_INFO_Y - 3, 1, "ALGO / PRESET", ink);
         } else {
-            t7_tx(4, T7_INFO_Y - 3, 1, sel_mode == 2 ? "PICK: HOLD + KEY" : "SEL + KEY: INSTRUMENT", ink);
+            t7_tx(4, T7_INFO_Y - 3, 1, sel_mode == 2 ? "PICK: HOLD + KEY" : "EDIT + KEY: VOICE", ink);
         }
         for (i = 0; i < 16u; i++) {
             int32_t x = 2 + (int32_t)(i & 7u) * 30, y = T7_INFO_Y + 6 + (int32_t)(i >> 3) * 41;
@@ -1940,7 +1942,7 @@ static int t7_draw(void)
     int32_t oy;
     if (!t7.on)
         return 0;
-    sel_mode = t7.picking ? 2 : t7_held(B_SCL);
+    sel_mode = t7.picking ? 2 : t7_edit_held();
     if (ui.force) {                                    /* someone else drew (an update session): all again */
         ui.force = 0;
         t7.force = 1;
