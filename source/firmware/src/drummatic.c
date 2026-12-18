@@ -94,7 +94,7 @@ static const char *t7_kit_name(uint32_t k);
 #define T7_ROW_NAME T7_ROW_NAME_L[T7_LAYOUT]
 #define T7_ORANGE RGB(0xF2, 0x8C, 0x28) /* DRUMS: orange */
 #define T7_LINN RGB(0xA0, 0x6A, 0x38)   /* the LinnDrum's: woodgrain brown */
-#define T7_SDS RGB(0xF2, 0xC8, 0x1E)    /* ANALOG: yellow */
+#define T7_SDS RGB(0x2E, 0xB1, 0xE3)    /* SDS: baby blue */
 #define T7_FM RGB(0xFF, 0xFF, 0xFF)     /* FM: white */
 /* each machine's accent: the STEP strip on top and its name in the kit list; the screen stays light grey */
 #define T7_LAY_TAG(l) ((l) == 1u ? T7_ORANGE : (l) == 2u ? T7_LINN : (l) == 3u ? T7_SDS : (l) == 4u ? T7_FM : T7_BLUE)
@@ -277,7 +277,7 @@ static void t7_pack(t7_store_t *d)
 {
     memset(d, 0, (uint32_t)((char *)d->steps - (char *)d));   /* (steps: bank A's, kept while another bank is in RAM) */
     d->magic = T7_MAGIC;
-    d->version = 8;                                  /* 2: factory patterns; 3: sounds; 4: synth; 5: knobs 0..30; 6: user kits; 7: banks; 8: SDS knobs */
+    d->version = 9;                                  /* 2: factory patterns; 3: sounds; 4: synth; 5: knobs 0..30; 6: user kits; 7: banks; 8: SDS knobs; 9: SDS kit 1 */
     d->bpm = (uint16_t)t7.bpm;
     d->shuffle = t7.shuffle;
     d->pat = t7.next_pat;
@@ -412,6 +412,19 @@ static int t7_load(void)                               /* 1: the bank came from 
         t7_st.kit = OLD[t7_st.kit & 7u];
         for (i = 0; i < T7_INST; i++)
             t7_st.src_kit[i] = OLD[t7_st.src_kit[i] & 7u];
+    }
+    if (t7_st.version < 9) {                           /* saved with LATIN DRUMS ANALOG FM: now SDS LATIN DRUMS FM */
+        static const uint8_t NEW[4] = {1, 2, 0, 3};
+        if (t7_st.kit < T7_NKITS)
+            t7_st.kit = NEW[t7_st.kit];
+        for (i = 0; i < T7_INST; i++)
+            t7_st.src_kit[i] = NEW[t7_st.src_kit[i] % T7_NKITS];
+        for (i = 0; i < T7_NUSR * T7_INST; i++) {
+            t7_ukit_t *u = &t7.ukit[i / T7_INST];
+            u->src_kit[i % T7_INST] = NEW[u->src_kit[i % T7_INST] % T7_NKITS];
+            if (!(i % T7_INST))
+                u->base = NEW[u->base % T7_NKITS];
+        }
     }
     if (n == T7_STORE_V3)
         t7_st.version = 3;
@@ -1874,10 +1887,11 @@ static void t7_scene(int sel_mode)
 /* SEL + OCT: the bank picked, big, over everything: its letter and kit in the kit's colour */
 static void t7_bank_box(void)
 {
-    static const char *const K[T7_NBANK] = {"LATIN", "DRUMS", "ANALOG", "FM"};
+    static const char *const K[T7_NBANK] = {"LATIN", "DRUMS", "SDS", "FM"};
+    static const uint8_t L[T7_NBANK] = {0, 1, 3, 4};   /* the bank's kit's layout (its colour) */
     char l[2] = {0, 0};
     uint32_t b = t7.bank % T7_NBANK;
-    uint16_t ink = T7_INK, c = T7_LAY_TAG(T7_SYN_LAY[b]);
+    uint16_t ink = T7_INK, c = T7_LAY_TAG(L[b]);
     l[0] = (char)('A' + b);
     cv_rect(30, 60, 180, 120, c);
     cv_frame(30, 60, 180, 120, ink);

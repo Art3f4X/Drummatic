@@ -312,21 +312,18 @@ static void boot_grad(int32_t y0, int32_t h, uint16_t k)
  * two bands of 120 rows (the canvas holds 124) */
 static void draw_boot_title(void)
 {
-    static const char *const NAME = "DRUMMATIC", *const SUB = "SYNTH DRUM MACHINE";
-    const uint16_t cream = RGB(0x20, 0x20, 0x20), ink = RGB(0x20, 0x20, 0x20), lite = RGB(0xED, 0xED, 0xED),
-                   band = RGB(0xFF, 0xEF, 0xC4);   /* dark like the installer page; the logo on a cream band */
-    const uint16_t kc[4] = {RGB(0xE8, 0x33, 0x2A), RGB(0xF2, 0x8C, 0x28), RGB(0xF2, 0xC8, 0x1E), RGB(0xFF, 0xFF, 0xFF)};
+    static const char *const NAME = "DRUMMATIC";
+    const uint16_t black = RGB(0, 0, 0), ink = RGB(0x20, 0x20, 0x20), band = RGB(0xFF, 0xEF, 0xC4);
+    const int32_t by = 94, ty = by + 26;               /* black, the logo's cream band across the middle */
     uint32_t pass;
     int32_t sc = md_text_w(&MD_F3, 4, NAME) <= 216 ? 4 : 3;
     for (pass = 0; pass < 2u; pass++) {
-        int32_t x, k;
+        int32_t x;
         uint32_t i;
         char ch[2] = {0, 0};
-        cv_begin_at(240, 120, pass * 120u, cream);
+        cv_begin_at(240, 120, pass * 120u, black);
         cv_oy = -(int32_t)(pass * 120u);             /* (drawn in screen rows) */
-        for (k = 0; k < 4; k++)                        /* the four kits' colours: a strip on top */
-            { cv_rect(k * 60, 0, 60, 8, kc[k]); cv_frame(k * 60, 0, 60, 8, ink); }
-        cv_rect(0, 62, 240, 52, band);                 /* the logo: a cream band, its letters one gradient */
+        cv_rect(0, by, 240, 52, band);                 /* the logo: a cream band, its letters one gradient */
         x = 120 - md_text_w(&MD_F3, sc, NAME) / 2;
         for (i = 0; NAME[i]; i++) {
             ch[0] = NAME[i];
@@ -335,20 +332,12 @@ static void draw_boot_title(void)
                 for (dy = -4; dy <= 4; dy += 2)
                     for (dx = -4; dx <= 4; dx += 2)
                         if (dx || dy)
-                            md_text(x + dx, 88 - 5 * sc / 2 + dy, &MD_F3, sc, ch, ink);
+                            md_text(x + dx, ty - 5 * sc / 2 + dy, &MD_F3, sc, ch, ink);
             }
-            md_text(x, 88 - 5 * sc / 2, &MD_F3, sc, ch, RGB(0xF8, 0x00, 0xF8));   /* key colour: the gradient */
+            md_text(x, ty - 5 * sc / 2, &MD_F3, sc, ch, RGB(0xF8, 0x00, 0xF8));   /* key colour: the gradient */
             x += md_text_w(&MD_F3, sc, ch) + sc;
         }
-        boot_grad(88 - 5 * sc / 2, (int32_t)MD_F3.h * sc, RGB(0xF8, 0x00, 0xF8));
-        md_text(120 - md_text_w(&MD_F3, 1, SUB) / 2, 126, &MD_F3, 1, SUB, lite);
-        for (k = 0; k < 4; k++) {                      /* the kits: their colour blocks */
-            int32_t bx = 12 + k * 56;
-            cv_rect(bx, 156, 48, 48, kc[k]);
-            cv_frame(bx, 156, 48, 48, ink);
-        }
-        for (k = 0; k < 4; k++)
-            { cv_rect(k * 60, 232, 60, 8, kc[k]); cv_frame(k * 60, 232, 60, 8, ink); }
+        boot_grad(ty - 5 * sc / 2, (int32_t)MD_F3.h * sc, RGB(0xF8, 0x00, 0xF8));
         cv_oy = 0;
         cv_blit(0, pass * 120u);
     }
