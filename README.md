@@ -26,13 +26,13 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 
 ## How to play: every control at a glance
 
-![Drummatic controls on the FM-1](source/docs/controls.svg?v=5)
+![Drummatic controls on the FM-1](source/docs/controls.svg?v=6)
 
 **Key combos**
 
 - **SEL + white key**: pick the sound to edit (key 16 = ACCENT)
 - **SEL + PRESETS**: shuffle 0–6
-- **SEL + OCT− / OCT+**: switch bank (A LATIN, B DRUMS, C ANALOG, D FM)
+- **SEL + OCT− / OCT+**: switch bank (A LATIN, B DRUMS, C SDS, D FM)
 - **SEL + SAVE**: reload the 64 factory patterns
 - **LFO, then SAVE, then key 5–8**: save your own kit
 - **top black key (hold) + white key**, then **ALGORITHM** / **PRESETS**: give that key any sound from any kit
@@ -86,7 +86,7 @@ bank. Every bank works with every kit, but each one is written for its own kit's
 |---|---|---|
 | **A** | LATIN | Afro-Cuban / Caribbean (son, rumba, mambo, songo, merengue…), Brazil / Latin (samba, bossa, baião…), dance, breaks and fills |
 | **B** | DRUMS | disco, house, electro, funk, hip hop, boom bap, new wave, synthpop, rock, Motown, one drop, breakbeat, techno, Italo, Miami bass, shuffle |
-| **C** | ANALOG | 80s pop, ballad, synth rock, tom disco, EBM, electro funk, new beat, darkwave, hi-NRG, "pew pew", tom groove, big beat, goth, industrial, space, boom |
+| **C** | SDS | 80s pop, ballad, synth rock, tom disco, EBM, electro funk, new beat, darkwave, hi-NRG, "pew pew", tom groove, big beat, goth, industrial, space, boom |
 | **D** | FM | FM pop, city pop, J-pop, new jack, garage, 2-step, glitch, bell house, minimal, future funk, synthwave, trap, deep house, tech house, gamelan, dub |
 
 Banks B–D have 16 grooves in 4 versions each: **1** (main), **2** (variation), **FILL** (a roll in the last beat),
@@ -103,9 +103,9 @@ Four synth kits and four slots for your own. Every sound is made by the built-in
 
 | Key | Kit | Colour | Character |
 |---|---|---|---|
-| 1 | **LATIN** | red | an 80s Latin percussion box: tuned skins, metal agogo, shakers, whistles, a chime |
-| 2 | **DRUMS** | orange | a classic analog kit: deep swept kick, snappy snares, toms, metal hats and cymbals |
-| 3 | **ANALOG** | yellow | the electronic pad kit sound: huge pitch-swept kicks, noisy snares, five "pew" toms |
+| 1 | **SDS** | baby blue | the hexagonal-pad sound: every voice built like an SDS-800 channel (see [below](#the-sds-kit)); the kit it starts with |
+| 2 | **LATIN** | red | an 80s Latin percussion box: tuned skins, metal agogo, shakers, whistles, a chime |
+| 3 | **DRUMS** | orange | a classic analog kit: deep swept kick, snappy snares, toms, metal hats and cymbals |
 | 4 | **FM** | white | digital FM drums: punchy FM kick and toms, glassy bells, woodblock, gong, bright hats |
 | 5–8 | **USER 1–4** | the kit it came from | your own kits (EMPTY until you save one) |
 
@@ -114,23 +114,23 @@ strip on top and the row names.
 
 ### The 16 keys
 
-| Key | LATIN | DRUMS | ANALOG | FM |
+| Key | SDS | LATIN | DRUMS | FM |
 |---|---|---|---|---|
-| 1 | hi bongo | bass drum 1 | kick 1 | FM kick 1 |
-| 2 | low bongo | bass drum 2 | kick 2 | FM kick 2 |
-| 3 | mute hi conga | snare 1 | snare 1 | FM snare 1 |
-| 4 | open hi conga | snare 2 | snare 2 | FM snare 2 |
-| 5 | low conga | low tom | snare 3 ("pew" snare) | FM low tom |
-| 6 | hi timbale | mid tom | tom 1 | FM mid tom |
-| 7 | low timbale | hi tom | tom 2 | FM hi tom |
-| 8 | hi agogo | rimshot | tom 3 | woodblock |
-| 9 | low agogo | cowbell | tom 4 | bell |
-| 10 | cabasa | hand clap | tom 5 | FM clap |
-| 11 | maracas | tambourine | boom | glass |
-| 12 | short whistle | closed hat | hat | FM hat |
-| 13 | long whistle | open hat | open hat | FM open hat |
-| 14 | quijada | crash | click | gong |
-| 15 | star chime | ride | rim | FM ride |
+| 1 | kick 1 | hi bongo | bass drum 1 | FM kick 1 |
+| 2 | kick 2 | low bongo | bass drum 2 | FM kick 2 |
+| 3 | snare 1 | mute hi conga | snare 1 | FM snare 1 |
+| 4 | snare 2 | open hi conga | snare 2 | FM snare 2 |
+| 5 | snare 3 ("pew" snare) | low conga | low tom | FM low tom |
+| 6 | tom 1 | hi timbale | mid tom | FM mid tom |
+| 7 | tom 2 | low timbale | hi tom | FM hi tom |
+| 8 | tom 3 | hi agogo | rimshot | woodblock |
+| 9 | tom 4 | low agogo | cowbell | bell |
+| 10 | tom 5 | cabasa | hand clap | FM clap |
+| 11 | boom | maracas | tambourine | glass |
+| 12 | hat | short whistle | closed hat | FM hat |
+| 13 | open hat | long whistle | open hat | FM open hat |
+| 14 | click | quijada | crash | gong |
+| 15 | rim | star chime | ride | FM ride |
 | 16 | ACCENT | ACCENT | ACCENT | ACCENT |
 
 Sounds that share a row on the screen share one voice (a new hit cuts the other: open hat cuts closed hat, the
@@ -166,6 +166,22 @@ Four extra knobs for the selected sound, on top of VOL / PIT / DEC / CUT. They g
 | **SNAP**: noise amount (the crack of a snare, the click of a kick) | **SWEEP**: how far the pitch drops (the "pew") | **FM**: brightness; on hats and cymbals the metal level | **COLOR**: the noise filter, darker ↔ brighter |
 
 Press **ENV** again to go back. The synth knobs are saved with SAVE and in user kits.
+
+### The SDS kit
+
+Every SDS sound is built like a channel of the SDS-800: a **tone** oscillator that **bends** up or down as it
+dies, a **noise** source, the two mixed and sent through one **low-pass filter** that opens on the hit and closes
+again (**filter sweep**: the harder the hit, the more it sweeps; accented steps hit hard), one **decay** for all of
+it and a **click** on top. Each drum has one control of its own: the bass drums the click's pitch, the snares the
+filter's **resonance** (a pitched whistle), the toms a **second skin** (odd harmonics: bell-like).
+
+On an SDS sound, VOL / PIT / DEC / CUT are level, tone pitch, decay and an extra low-pass, and **ENV** has two
+pages (press ENV again for the second, a third time to close):
+
+| Page | KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 |
+|---|---|---|---|---|
+| **SDS 1/2** | **FILTER**: filter pitch | **SWEEP**: filter sweep | **BEND**: pitch bend, up ↔ down | **BAL**: noise ↔ tone |
+| **SDS 2/2** | **CLK P** / **RESO** / **SKIN**: the drum's own | **CLICK**: click level | **SENS**: how much softer hits sweep less | – |
 
 ---
 
@@ -230,7 +246,7 @@ Where things live:
 |---|---|
 | `source/firmware/src/drummatic.c` | the whole drum machine: sequencer, voices, screen, controls, saving |
 | `source/tools/gen_patterns.py` | the 64 factory patterns (`x...x...` strings) → `drummatic_patterns.h` |
-| `source/firmware/src/drummatic_synth.h` | the synth engine's tables and the 4 kits (60 sounds, one line each) |
+| `source/firmware/src/drummatic_synth.h` | the synth engine's tables and the 4 kits (60 sounds, one line each; the SDS voices in `T7_SDSV`) |
 
 ---
 
@@ -252,6 +268,8 @@ Each sound is built like an analog modular patch, or a DX-style FM drum:
 - **Noise**: white noise through a resonant **state-variable filter** (low-, band- or high-pass); clap and quijada
   re-trigger it in bursts.
 - **Envelopes**: tone and noise each have their own exponential decay; DEC shortens both.
+- **SDS kit**: its own voice, an SDS-800 channel: tone (with bend) and noise mixed before one swept low-pass,
+  one decay, a click, a second skin oscillator ([the SDS kit](#the-sds-kit)).
 
 All 60 sounds are one line each in `source/firmware/src/drummatic_synth.h`: change a number, push, and the next build has
 your sound.

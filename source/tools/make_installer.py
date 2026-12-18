@@ -63,7 +63,7 @@ const load = async () => {"""),
     --ink-soft: #B8B8B8; --card: #2B2B2B; --rule: #444444; --warn-bg: #3A3222; --warn-ink: #EAD9B5;
     --accent: #E8332A; --on-accent: #FFFFFF; }
   .plate { background: #202020; border-top: 10px solid; border-image:
-    linear-gradient(90deg, #E8332A 25%, #F28C28 25% 50%, #F2C81E 50% 75%, #FFFFFF 75%) 1; border-radius: 0; }
+    linear-gradient(90deg, #2EB1E3 25%, #E8332A 25% 50%, #F28C28 50% 75%, #FFFFFF 75%) 1; border-radius: 0; }
   ol.steps > li::before { background: #E8332A; color: #FFFFFF; box-shadow: 0 2px 0 #202020; }
 </style>"""),
     # one click: a single line and the Install button; the rest folded away
