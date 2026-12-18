@@ -26,11 +26,12 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 
 ## How to play: every control at a glance
 
-![Drummatic controls on the FM-1](source/docs/controls.svg?v=7)
+![Drummatic controls on the FM-1](source/docs/controls.svg?v=8)
 
 **Key combos**
 
 - **EDIT + white key**: pick the voice to edit (key 16 = ACCENT); KNOB 1–4 then set its VOL / PIT / DEC / CUT
+- **SEL + white key 1–8**: pick the kit (sound pack; 5–8 your own)
 - **SEL + PRESETS**: shuffle 0–6
 - **SEL + OCT− / OCT+**: switch bank (A LATIN, B DRUMS, C SDS, D FM)
 - **SEL + SAVE**: reload the 64 factory patterns
@@ -48,6 +49,7 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 | **PLAY** | start / stop |
 | **white key 1–16** | step on / off for the selected sound |
 | **hold EDIT + white key** | pick the voice to edit (key 16 = ACCENT) |
+| **hold SEL + white key 1–8** | pick the kit (the screen shows the kit list while SEL is held) |
 | **SELECT** knob | pick the sound to edit |
 | **ALGORITHM** knob | tempo 40–240 BPM |
 | **PRESETS** knob | pattern (while playing: switches on the next bar) |
@@ -109,7 +111,7 @@ Four synth kits and four slots for your own. Every sound is made by the built-in
 | 4 | **FM** | white | digital FM drums: punchy FM kick and toms, glassy bells, woodblock, gong, bright hats |
 | 5–8 | **USER 1–4** | the kit it came from | your own kits (EMPTY until you save one) |
 
-Press white key 1–8 (or turn KNOB 1 or ALGORITHM), then **LFO** again to close. The kit's colour marks the STEP
+Press white key 1–8 (or turn KNOB 1 or ALGORITHM), then **LFO** again to close. Quicker: hold **SEL** and press white key 1–8. The kit's colour marks the STEP
 strip on top and the row names.
 
 ### The 16 keys
