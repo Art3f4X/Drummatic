@@ -26,11 +26,11 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 
 ## How to play: every control at a glance
 
-![Drummatic controls on the FM-1](source/docs/controls.svg?v=6)
+![Drummatic controls on the FM-1](source/docs/controls.svg?v=7)
 
 **Key combos**
 
-- **SEL + white key**: pick the sound to edit (key 16 = ACCENT)
+- **EDIT + white key**: pick the voice to edit (key 16 = ACCENT); KNOB 1–4 then set its VOL / PIT / DEC / CUT
 - **SEL + PRESETS**: shuffle 0–6
 - **SEL + OCT− / OCT+**: switch bank (A LATIN, B DRUMS, C SDS, D FM)
 - **SEL + SAVE**: reload the 64 factory patterns
@@ -47,7 +47,7 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 |---|---|
 | **PLAY** | start / stop |
 | **white key 1–16** | step on / off for the selected sound |
-| **hold SEL + white key** | pick the sound to edit (key 16 = ACCENT) |
+| **hold EDIT + white key** | pick the voice to edit (key 16 = ACCENT) |
 | **SELECT** knob | pick the sound to edit |
 | **ALGORITHM** knob | tempo 40–240 BPM |
 | **PRESETS** knob | pattern (while playing: switches on the next bar) |
@@ -230,7 +230,7 @@ Press **FX** again to go back to the sound knobs. FX settings are not saved.
 - Row names are short (9 letters, e.g. QUI/CHIME, CAB/MARAC, CRSH/RIDE, TOM5/BOOM) so they fit at the bigger text size.
 - A row's name gets fainter as its VOL goes down: grey-black at 60 and up, gone near 1.
 - Bottom: tempo, selected sound + its 4 knob values, pattern, play state.
-- While SEL is held: a picker with all 16 sounds.
+- While EDIT is held: a picker with all 16 sounds.
 
 ---
 
