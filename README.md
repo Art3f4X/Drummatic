@@ -26,7 +26,7 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 
 ## How to play: every control at a glance
 
-![Drummatic controls on the FM-1](source/docs/controls.svg?v=4)
+![Drummatic controls on the FM-1](source/docs/controls.svg?v=5)
 
 **Key combos**
 
@@ -103,10 +103,10 @@ Four synth kits and four slots for your own. Every sound is made by the built-in
 
 | Key | Kit | Colour | Character |
 |---|---|---|---|
-| 1 | **LATIN** | blue | an 80s Latin percussion box: tuned skins, metal agogo, shakers, whistles, a chime |
+| 1 | **LATIN** | red | an 80s Latin percussion box: tuned skins, metal agogo, shakers, whistles, a chime |
 | 2 | **DRUMS** | orange | a classic analog kit: deep swept kick, snappy snares, toms, metal hats and cymbals |
 | 3 | **ANALOG** | yellow | the electronic pad kit sound: huge pitch-swept kicks, noisy snares, five "pew" toms |
-| 4 | **FM** | violet | digital FM drums: punchy FM kick and toms, glassy bells, woodblock, gong, bright hats |
+| 4 | **FM** | white | digital FM drums: punchy FM kick and toms, glassy bells, woodblock, gong, bright hats |
 | 5–8 | **USER 1–4** | the kit it came from | your own kits (EMPTY until you save one) |
 
 Press white key 1–8 (or turn KNOB 1 or ALGORITHM), then **LFO** again to close. The kit's colour marks the STEP

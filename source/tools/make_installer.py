@@ -58,6 +58,13 @@ REBRAND = [
   return "This browser cannot talk to MIDI devices. Open this page in Chrome, Edge or Brave on a computer.";
 }
 const load = async () => {"""),
+    # Drummatic's colours: the kits' red, orange, yellow, white on cream and a dark plate
+    ("</style>", """  :root { --backdrop: #FFEFC4; --accent: #E8332A; --on-accent: #FFFFFF; }
+  :root[data-theme="dark"], :root:not([data-theme="light"]) { --accent: #E8332A; --on-accent: #FFFFFF; }
+  .plate { background: #202020; border-top: 10px solid; border-image:
+    linear-gradient(90deg, #E8332A 25%, #F28C28 25% 50%, #F2C81E 50% 75%, #FFFFFF 75%) 1; border-radius: 0; }
+  ol.steps > li::before { background: #E8332A; color: #FFFFFF; box-shadow: 0 2px 0 #202020; }
+</style>"""),
     # one click: a single line and the Install button; the rest folded away
     ("""    <li><h2>Use Chrome or Edge</h2><p data-t="intro"></p></li>
     <li><h2>Connect the FM-1</h2><p data-t="direct"></p></li>

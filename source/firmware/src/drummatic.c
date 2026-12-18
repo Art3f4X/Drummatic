@@ -1529,8 +1529,6 @@ static void t7_scene(int sel_mode)
             if (bb >= 0 && t7.sel == bb)               /* the row's second sound edited: its pack's colour */
                 ca = T7_LAY_TAG(t7_lay(t7.src_kit[bb]));
             cv_rect(0, cy - 5, w, 11, ca);              /* the whole square: one pack's colour */
-            if (ca != bg)                              /* a dark outline (white shows on cream) */
-                cv_frame(0, cy - 5, w, 11, ink);
             if (is_sel) {                              /* the row edited: a thick frame */
                 cv_frame(0, cy - 5, w, 11, ink);
                 cv_frame(1, cy - 4, w - 2, 9, ink);
