@@ -124,7 +124,7 @@ typedef struct {
     int32_t nl, ml, nfull, a1, a2, a3, kq, ic1, ic2;    /* the noise / metal mix, the filter */
     uint8_t fmr;
     uint8_t sds, bup;               /* an SDS-800 voice (t7_sds); its bend goes up */
-    int32_t fe, fk, fp8, fsw8, bal, skin, ce;   /* SDS: filter sweep env (Q15), filter Q8 codes, mix, click env */
+    int32_t fe, fek, fp8, fsw8, bal, skin, ce;  /* SDS: filter sweep env (Q15) and its decay, filter Q8 codes, mix, click env */
     uint32_t cph, cinc, cinc0;      /* .. the click's oscillator */
 } t7_voice_t;
 static int16_t t7_blk[9][TR7_SEEK_N] __attribute__((section(".pool")));   /* REVERSE: a voice's block, decoded forwards */
@@ -702,7 +702,7 @@ static void t7_sds_block(t7_voice_t *v, uint32_t av)
     v->oinc = (uint32_t)((inc * av) >> 12);                      /* the record's speed */
     v->minc = (uint32_t)(((uint64_t)v->oinc * v->fmr) >> 2);    /* the second skin: with the bend */
     v->cinc = (uint32_t)(((uint64_t)v->cinc0 * av) >> 12);
-    v->fe = (v->fe * v->fk) >> 16;                               /* FILTER SWEEP: closing again */
+    v->fe = (v->fe * v->fek) >> 16;                              /* FILTER SWEEP: closing again */
     c8 = v->fp8 + (int32_t)(((int64_t)v->fsw8 * v->fe) >> 15);
     c8 = clamp(c8, 0, 31 * 256);
     i = c8 >> 8;
@@ -815,7 +815,7 @@ static void t7_sds_hit(t7_voice_t *v, const t7_sds_t *P, uint32_t inst, int acc)
     v->ac = v->ae >> 8;
     v->astep = 0;
     v->fe = 32767;
-    v->fk = T7S_DK[clamp((int32_t)P->fsd - ds, 0, 31)];
+    v->fek = T7S_DK[clamp((int32_t)P->fsd - ds, 0, 31)];
     v->fp8 = fp << 8;
     v->fsw8 = fsw * st;
     v->kq = 131072 - res * 512;
