@@ -123,6 +123,9 @@ typedef struct {
     int32_t ac, astep, nc, nstep;                     /* .. amp / noise per sample, Q22, ramped over 32 samples */
     int32_t nl, ml, nfull, a1, a2, a3, kq, ic1, ic2;    /* the noise / metal mix, the filter */
     uint8_t fmr;
+    uint8_t sds, bup;               /* an SDS-800 voice (t7_sds); its bend goes up */
+    int32_t fe, fk, fp8, fsw8, bal, skin, ce;   /* SDS: filter sweep env (Q15), filter Q8 codes, mix, click env */
+    uint32_t cph, cinc, cinc0;      /* .. the click's oscillator */
 } t7_voice_t;
 static int16_t t7_blk[9][TR7_SEEK_N] __attribute__((section(".pool")));   /* REVERSE: a voice's block, decoded forwards */
 
@@ -168,6 +171,8 @@ static struct {
     uint8_t kitpage;                /* LFO: the kit list (white keys 1.. / KNOB 1 pick) */
     uint8_t synpage;                /* ENV: the knobs are the synth sound's SNAP SWEEP FM COLOR */
     uint8_t syn[T7_INST][4];        /* each key's synth knobs, 0..30 (15: the kit's sound) */
+    uint8_t syn2[T7_INST][4];       /* .. the second ENV page (the SDS voices: 3RD CLICK SENS) */
+    uint8_t usyn2[T7_NUSR][T7_INST][4];   /* .. the user kits' */
     t7_ukit_t ukit[T7_NUSR];        /* the user kits */
     uint8_t storing;                /* the kit screen's SAVE: the next key 5..8 stores the sounds there */
     uint8_t kit;                    /* the sample kit (gen_samples.py TR7_KITS): the layout, names, colour */
@@ -252,7 +257,10 @@ typedef struct {
     uint8_t src_kit[T7_INST], src_snd[T7_INST];   /* version 3: each key's sound (a version 2 store ends before) */
     uint8_t syn[T7_INST][4];                       /* version 4: the synth knobs */
     t7_ukit_t ukit[T7_NUSR];                       /* version 6: the user kits (and no sample kits) */
+    uint8_t syn2[T7_INST][4];                      /* version 8: the second ENV page's knobs */
+    uint8_t usyn2[T7_NUSR][T7_INST][4];            /* .. the user kits' */
 } t7_store_t;
+#define T7_STORE_V7 ((int)((char *)&t7_st.syn2[0][0] - (char *)&t7_st))
 #define T7_STORE_V5 ((int)((char *)&t7_st.ukit[0] - (char *)&t7_st))
 #define T7_STORE_V3 ((int)((char *)&t7_st.syn[0][0] - (char *)&t7_st))
 #define T7_STORE_V2 ((int)((char *)&t7_st.src_kit[0] - (char *)&t7_st))
@@ -269,7 +277,7 @@ static void t7_pack(t7_store_t *d)
 {
     memset(d, 0, (uint32_t)((char *)d->steps - (char *)d));   /* (steps: bank A's, kept while another bank is in RAM) */
     d->magic = T7_MAGIC;
-    d->version = 7;                                  /* 2: factory patterns; 3: sounds; 4: synth; 5: knobs 0..30; 6: user kits; 7: banks */
+    d->version = 8;                                  /* 2: factory patterns; 3: sounds; 4: synth; 5: knobs 0..30; 6: user kits; 7: banks; 8: SDS knobs */
     d->bpm = (uint16_t)t7.bpm;
     d->shuffle = t7.shuffle;
     d->pat = t7.next_pat;
@@ -285,6 +293,14 @@ static void t7_pack(t7_store_t *d)
     memcpy(d->src_snd, t7.src_snd, sizeof d->src_snd);
     memcpy(d->syn, t7.syn, sizeof d->syn);
     memcpy(d->ukit, t7.ukit, sizeof d->ukit);
+    memcpy(d->syn2, t7.syn2, sizeof d->syn2);
+    memcpy(d->usyn2, t7.usyn2, sizeof d->usyn2);
+}
+
+/* a key's sound is an SDS-800 voice (the SDS kit's) */
+static int t7_is_sds(uint32_t i)
+{
+    return i < T7_INST && t7.src_kit[i] >= TR7_NKIT && (t7.src_kit[i] - TR7_NKIT) % T7_NSYN == T7_SDS_KIT;
 }
 
 /* a kit picked: every key takes that kit's sound */
@@ -306,6 +322,7 @@ static void t7_set_kit(uint32_t k)
         memcpy(t7.cut, u->cut, sizeof t7.cut);
         memcpy(t7.tune, u->tune, sizeof t7.tune);
         memcpy(t7.syn, u->syn, sizeof t7.syn);
+        memcpy(t7.syn2, t7.usyn2[k - T7_NKITS], sizeof t7.syn2);
         return;
     }
     t7.kit = (uint8_t)(k < T7_NKITS ? k : 0u);
@@ -346,6 +363,7 @@ static void t7_store_kit(uint32_t u)
     memcpy(d->cut, t7.cut, sizeof d->cut);
     memcpy(d->tune, t7.tune, sizeof d->tune);
     memcpy(d->syn, t7.syn, sizeof d->syn);
+    memcpy(t7.usyn2[u], t7.syn2, sizeof t7.usyn2[u]);
     d->used = 1;
     t7.kit = (uint8_t)(T7_NKITS + u);
     t7_save();
@@ -363,10 +381,18 @@ static int t7_load(void)                               /* 1: the bank came from 
 {
     uint32_t i;
     int n = flash_ok ? st_load(T7_OBJ, &t7_st, sizeof t7_st) : -1;
-    if ((n != (int)sizeof t7_st && n != T7_STORE_V5 && n != T7_STORE_V3 && n != T7_STORE_V2) || t7_st.magic != T7_MAGIC)
+    if ((n != (int)sizeof t7_st && n != T7_STORE_V7 && n != T7_STORE_V5 && n != T7_STORE_V3 && n != T7_STORE_V2) || t7_st.magic != T7_MAGIC)
         return 0;
     if (n == T7_STORE_V5 && t7_st.version > 5)
         t7_st.version = 5;
+    if (n == T7_STORE_V7 && t7_st.version > 7)
+        t7_st.version = 7;
+    if (t7_st.version >= 8) {                          /* the second ENV page's knobs */
+        for (i = 0; i < sizeof t7.syn2; i++)
+            ((uint8_t *)t7.syn2)[i] = (uint8_t)clamp(((const uint8_t *)t7_st.syn2)[i], 0, 30);
+        for (i = 0; i < sizeof t7.usyn2; i++)
+            ((uint8_t *)t7.usyn2)[i] = (uint8_t)clamp(((const uint8_t *)t7_st.usyn2)[i], 0, 30);
+    }
     if (t7_st.version >= 6) {
         memcpy(t7.ukit, t7_st.ukit, sizeof t7.ukit);
         for (i = 0; i < T7_NUSR * T7_INST; i++) {      /* (a damaged slot: its sounds back in range) */
@@ -603,6 +629,7 @@ static void t7_syn_hit(t7_voice_t *v, const t7_syn_t *P, uint32_t inst)
     fi = clamp((int32_t)P->fmi + k2 * 14, 0, 255);                /* FM: the index (metal: its level) */
     nc = clamp((int32_t)P->ncut + k3, 0, 31);                     /* COLOR: the filter */
     v->syn = 1;
+    v->sds = 0;
     v->wave = P->wave;
     v->nmode = P->nmode;
     v->fmr = (uint8_t)(P->fmr || k2 <= 0 ? P->fmr : 6);           /* (FM up on a sound without: ratio 1.5) */
@@ -659,6 +686,156 @@ static void t7_syn_hit(t7_voice_t *v, const t7_syn_t *P, uint32_t inst)
     v->pos = v->fstart = v->end = 0;                             /* (the sample's fade: off) */
 }
 
+/* ---- an SDS-800 channel (drummatic_synth.h T7_SDSV): tone + noise, balanced, through one swept low-pass,
+ * one decay, a click on top; its envelopes and the filter's coefficients every 32 samples */
+static void t7_sds_block(t7_voice_t *v, uint32_t av)
+{
+    uint64_t inc;
+    int32_t c8, i, fr, g, den;
+    v->ae = (int32_t)(((int64_t)v->ae * v->ak) >> 16);
+    v->astep = ((v->ae >> 8) - v->ac) >> 5;
+    v->pe = (v->pe * v->pk) >> 16;                               /* BEND */
+    inc = ((uint64_t)v->sinc * (uint32_t)v->pe) >> 15;
+    inc = v->bup ? (inc < v->binc ? v->binc - inc : 0) : v->binc + inc;
+    if (inc > 0x7FFFFFFFu)
+        inc = 0x7FFFFFFFu;
+    v->oinc = (uint32_t)((inc * av) >> 12);                      /* the record's speed */
+    v->minc = (uint32_t)(((uint64_t)v->oinc * v->fmr) >> 2);    /* the second skin: with the bend */
+    v->cinc = (uint32_t)(((uint64_t)v->cinc0 * av) >> 12);
+    v->fe = (v->fe * v->fk) >> 16;                               /* FILTER SWEEP: closing again */
+    c8 = v->fp8 + (int32_t)(((int64_t)v->fsw8 * v->fe) >> 15);
+    c8 = clamp(c8, 0, 31 * 256);
+    i = c8 >> 8;
+    fr = c8 & 255;
+    g = T7S_G[i] + (i < 31 ? ((T7S_G[i + 1] - T7S_G[i]) * fr) >> 8 : 0);
+    den = 65536 + (int32_t)(((int64_t)g * (g + v->kq)) >> 16);
+    v->a1 = (int32_t)(0xFFFFFFFFu / (uint32_t)den);
+    v->a2 = (int32_t)(((int64_t)g * v->a1) >> 16);
+    v->a3 = (int32_t)(((int64_t)g * v->a2) >> 16);
+    if (v->ae < (1 << 14) && v->ac < 64 && !v->ce)
+        v->inst = -1;                                            /* -90 dB: done */
+}
+
+static int32_t t7_sds(t7_voice_t *v, uint32_t av)
+{
+    int32_t tone, n, x, v1, v2, v3, y;
+    uint32_t p;
+    if (!v->cc--) {
+        v->cc = 31;
+        t7_sds_block(v, av);
+        if (v->inst < 0)
+            return 0;
+    }
+    v->ph += v->oinc;                                            /* TONE PITCH */
+    p = v->ph;
+    {
+        int32_t a = T7S_SIN[p >> 24], b = T7S_SIN[((p >> 24) + 1u) & 255u];
+        tone = a + (((b - a) * (int32_t)((p >> 8) & 0xFFFFu)) >> 16);
+    }
+    if (v->skin) {                                               /* SECOND SKIN */
+        v->mph += v->minc;
+        tone = (tone * (256 - v->skin) + T7S_SIN[v->mph >> 24] * v->skin) >> 8;
+    }
+    v->rnd ^= v->rnd << 13;
+    v->rnd ^= v->rnd >> 17;
+    v->rnd ^= v->rnd << 5;
+    n = (int32_t)v->rnd >> 16;
+    x = (tone * v->bal + n * (255 - v->bal)) >> 8;               /* NOISE-TONE BALANCE */
+    v3 = x - v->ic2;                                             /* the filter (RESONANCE: kq) */
+    v1 = (int32_t)(((int64_t)v->a1 * v->ic1 + (int64_t)v->a2 * v3) >> 16);
+    v2 = v->ic2 + (int32_t)(((int64_t)v->a2 * v->ic1 + (int64_t)v->a3 * v3) >> 16);
+    v->ic1 = 2 * v1 - v->ic1;
+    v->ic2 = 2 * v2 - v->ic2;
+    if (v->nmode == T7N_LP)
+        x = v2;
+    else if (v->nmode == T7N_BP)
+        x = (int32_t)(((int64_t)v1 * v->kq) >> 16);
+    else
+        x = x - (int32_t)(((int64_t)v1 * v->kq) >> 16) - v2;
+    x = clamp(x, -65535, 65535);
+    y = (int32_t)(((int64_t)x * v->ac) >> 22);                   /* DECAY */
+    v->ac += v->astep;
+    if (v->ac < 0)
+        v->ac = 0;
+    if (v->ce) {                                                 /* CLICK: a short pulse at its pitch */
+        v->cph += v->cinc;
+        y += (v->cph >> 31) ? v->ce >> 8 : -(v->ce >> 8);
+        v->ce -= (v->ce >> 7) + 1;
+        if (v->ce < 0)
+            v->ce = 0;
+    }
+    return clamp(y, -32767, 32767);
+}
+
+/* a hit on an SDS voice: the voice's settings, the key's knobs on them (15 = as is). VOL PIT DEC CUT, then ENV
+ * page 1 FILTER SWEEP BEND BALANCE, page 2 the drum's own (CLICK PITCH / RESONANCE / 2ND SKIN), CLICK, SENS */
+static void t7_sds_hit(t7_voice_t *v, const t7_sds_t *P, uint32_t inst, int acc)
+{
+    const uint8_t *a = t7.syn[inst], *b = t7.syn2[inst];
+    int32_t ds = (30 - (int32_t)t7.decay[inst]) / 2, k3 = (int32_t)b[0] - 15;
+    int32_t fp = clamp((int32_t)P->fp + (int32_t)a[0] - 15, 0, 31);
+    int32_t fsw = clamp((int32_t)P->fsw + (int32_t)a[1] - 15, 0, 31);
+    int32_t bend = clamp((int32_t)P->bend + ((int32_t)a[2] - 15) * 2, -36, 36);
+    int32_t bal = clamp((int32_t)P->bal + ((int32_t)a[3] - 15) * 17, 0, 255);
+    int32_t clv = clamp((int32_t)P->clv + ((int32_t)b[1] - 15) * 17, 0, 255);
+    int32_t sens = clamp((int32_t)P->sens + ((int32_t)b[2] - 15) * 17, 0, 255);
+    int32_t res = P->res, skin = P->skin, st, ab;
+    uint32_t clk = P->clk, f16, r;
+    if (P->type == T7D_BASS)                                     /* the third control: the drum's own */
+        clk = (uint32_t)(((uint64_t)clk * pow2_q16(k3 * 32)) >> 16);   /* (2 semitones a step) */
+    else if (P->type == T7D_SNARE)
+        res = clamp(res + k3 * 16, 0, 240);
+    else
+        skin = clamp(skin + k3 * 17, 0, 255);
+    if (clk > 16000u)
+        clk = 16000u;
+    st = acc ? 256 : 256 - sens * 3 / 4;                         /* SENSITIVITY: a soft hit sweeps less */
+    v->syn = 1;
+    v->sds = 1;
+    v->wave = T7W_SINE;
+    v->nmode = P->mode;
+    v->fmr = P->skr;
+    f16 = (uint32_t)(((uint64_t)P->tone * pow2_q16((int32_t)t7.tune[inst] * 16)));   /* Hz, Q16 */
+    v->binc = (uint32_t)(((uint64_t)f16 * 97392u) >> 16);
+    ab = bend < 0 ? -bend : bend;
+    v->bup = (uint8_t)(bend < 0);
+    if (!ab) {
+        v->sinc = 0;
+    } else if (bend > 0) {                                       /* down: from binc * 2^(b/12) */
+        uint64_t si = ((uint64_t)v->binc * (pow2_q16(ab * 16) - 65536u)) >> 16;
+        v->sinc = (uint32_t)(si > 0x7FFFFFFFu ? 0x7FFFFFFFu : si);
+    } else {                                                     /* up: from binc / 2^(b/12) */
+        r = pow2_q16(-ab * 16);
+        v->sinc = (uint32_t)(((uint64_t)v->binc * (65536u - r)) >> 16);
+    }
+    v->pe = 32767;
+    v->pk = T7S_DK[clamp((int32_t)P->bsd - ds, 0, 31)];
+    v->ae = 255 << 22;
+    v->ak = T7S_DK[clamp((int32_t)P->dec - ds, 0, 31)];
+    v->ac = v->ae >> 8;
+    v->astep = 0;
+    v->fe = 32767;
+    v->fk = T7S_DK[clamp((int32_t)P->fsd - ds, 0, 31)];
+    v->fp8 = fp << 8;
+    v->fsw8 = fsw * st;
+    v->kq = 131072 - res * 512;
+    v->bal = bal;
+    v->skin = skin;
+    v->cinc0 = clk * 97392u;
+    v->ce = clv << 14;
+    v->cph = 0;
+    v->ne = v->nc = v->nstep = v->ml = 0;
+    v->imax = v->fmi = 0;
+    v->burst = 0;
+    v->bn = 1;
+    v->ic1 = v->ic2 = 0;
+    v->ph = v->mph = 0;
+    if (!v->rnd)
+        v->rnd = 0x2545F491u + inst;
+    v->cc = 0;
+    v->pos = v->fstart = v->end = 0;
+}
+
 static void t7_hit(uint32_t inst, int acc)
 {
     uint32_t zi = (uint32_t)t7.src_kit[inst] * T7_INST + t7.src_snd[inst];   /* the key's sound */
@@ -671,7 +848,10 @@ static void t7_hit(uint32_t inst, int acc)
         v->lpa = t7_lpa30(t7.cut[inst]);
         v->lp = 0;
         v->rev = 0;
-        t7_syn_hit(v, &T7_SYN[(t7.src_kit[inst] - TR7_NKIT) % T7_NSYN][t7.src_snd[inst] % T7_INST], inst);
+        if ((t7.src_kit[inst] - TR7_NKIT) % T7_NSYN == T7_SDS_KIT)   /* the SDS kit: an SDS-800 channel */
+            t7_sds_hit(v, &T7_SDSV[t7.src_snd[inst] % T7_INST], inst, acc);
+        else
+            t7_syn_hit(v, &T7_SYN[(t7.src_kit[inst] - TR7_NKIT) % T7_NSYN][t7.src_snd[inst] % T7_INST], inst);
         return;
     }
     z = &SMP_ZONES[TR7_Z0 + zi];
@@ -884,7 +1064,7 @@ static void t7_mix(int32_t *ml, int32_t *mr, int32_t *sd, int32_t *sr, uint32_t 
             if (v->inst < 0)
                 continue;
             if (v->syn) {                              /* a synth sound */
-                s = t7_syn(v, av);
+                s = v->sds ? t7_sds(v, av) : t7_syn(v, av);
                 if (v->inst < 0)
                     continue;
                 goto t7_voice_out;
@@ -1208,8 +1388,8 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
         t7.fxpage = t7.synpage = t7.storing = 0;
         t7.dirty = 1;
     }
-    if ((pressed >> panel.btn[B_ENV]) & 1u) {          /* ENV: the synth knobs of the selected sound */
-        t7.synpage = !t7.synpage;
+    if ((pressed >> panel.btn[B_ENV]) & 1u) {          /* ENV: the synth knobs of the selected sound (SDS: 2 pages) */
+        t7.synpage = (uint8_t)(t7.synpage == 1u && t7_is_sds(t7.sel) ? 2u : !t7.synpage);
         t7.fxpage = t7.kitpage = 0;
         t7.dirty = 1;
     }
@@ -1245,7 +1425,10 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
         d[3] = panel_enc(EN_K4);
         for (j = 0; j < 4; j++)
             if (d[j]) {
-                t7.syn[t7.sel][j] = (uint8_t)clamp((int32_t)t7.syn[t7.sel][j] + d[j], 0, 30);
+                uint8_t *kv = t7.synpage == 2u ? &t7.syn2[t7.sel][j] : &t7.syn[t7.sel][j];
+                if (t7.synpage == 2u && j == 3)
+                    continue;                          /* (page 2: three controls) */
+                *kv = (uint8_t)clamp((int32_t)*kv + d[j], 0, 30);
                 t7.dirty = 1;
                 if (!t7.playing)                       /* stopped: hear the selected sound (playing: the next hit) */
                     t7.audition = (int8_t)t7.sel;
@@ -1617,17 +1800,23 @@ static void t7_scene(int sel_mode)
     }
     if (t7.synpage) {                                  /* ENV: the synth knobs */
         static const char *const SN[4] = {"SNAP", "SWEEP", "FM", "COLOR"};
-        int32_t j;
+        static const char *const SD1[4] = {"FILTER", "SWEEP", "BEND", "BAL"};
+        static const char *const SD3[3] = {"CLK P", "RESO", "SKIN"};
+        const char *sd2[3] = {"", "CLICK", "SENS"};
+        int32_t j, sd = t7.sel < T7_INST && t7_is_sds(t7.sel);
         if (t7.sel >= T7_INST) {
             md_text(4, T7_INFO_Y + 20, &MD_F3, 2, "SYNTH: PICK A SOUND", ink);
             return;
         }
-        for (j = 0; j < 4; j++) {
-            uint32_t v = t7.syn[t7.sel][j];
+        if (t7.synpage == 2u && !sd)
+            t7.synpage = 1;                            /* (another sound picked: one page) */
+        sd2[0] = SD3[T7_SDSV[t7.src_snd[t7.sel] % T7_INST].type % 3u];
+        for (j = 0; j < (t7.synpage == 2u ? 3 : 4); j++) {
+            uint32_t v = t7.synpage == 2u ? t7.syn2[t7.sel][j] : t7.syn[t7.sel][j];
             fmt_int(b, (int32_t)v - 15);
-            t7_knob(2 + j * 59, T7_INFO_Y - 2, SN[j], v / 2u, b, ink, bg);
+            t7_knob(2 + j * 59, T7_INFO_Y - 2, t7.synpage == 2u ? sd2[j] : sd ? SD1[j] : SN[j], v / 2u, b, ink, bg);
         }
-        str_cpy(b, t7.src_kit[t7.sel] >= TR7_NKIT ? "SYNTH " : "SAMPLE: NO SYNTH ", sizeof b);
+        str_cpy(b, sd ? (t7.synpage == 2u ? "SDS 2/2 " : "SDS 1/2 ") : t7.src_kit[t7.sel] >= TR7_NKIT ? "SYNTH " : "SAMPLE: NO SYNTH ", sizeof b);
         md_text(4, T7_INFO_Y + 77, &MD_F3, 1, b, ink);
         md_text(4 + md_text_w(&MD_F3, 1, b), T7_INFO_Y + 77, &MD_F3, 1, t7_snd_name(t7.sel), ink);
         return;
@@ -1741,6 +1930,8 @@ static void t7_init(void)
     for (g = 0; g < T7_NGRP; g++)
         t7.v[g].inst = -1;
     memset(t7.syn, 15, sizeof t7.syn);                 /* the synth knobs: the kit's sound */
+    memset(t7.syn2, 15, sizeof t7.syn2);
+    memset(t7.usyn2, 15, sizeof t7.usyn2);
     for (g = 0; g < FX_N * 4u; g++)                   /* the effects' knobs: their defaults */
         t7.fp[g / 4u][g % 4u] = T7_FXP[g / 4u][g % 4u].def;
     if (t7_load())

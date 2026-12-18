@@ -124,3 +124,41 @@ static const t7_syn_t T7_SYN[T7_NSYN][15] = {
     },
 };
 #undef S
+
+/* ---- the SDS kit (ANALOG): every voice built like a Simmons SDS-800 channel ----
+ * a tone oscillator (TONE PITCH) bent up or down as it dies (BEND), a noise source, mixed (NOISE-TONE BALANCE)
+ * and sent through one low-pass filter (FILTER PITCH) that opens on the hit and closes again (FILTER SWEEP, as
+ * much as the hit is hard: SENSITIVITY), one decay for it all (DECAY), a click on top (CLICK LEVEL). The third
+ * control is the drum's own: BASS the click's pitch, SNARE the filter's resonance (a pitched whistle), TOM the
+ * second skin (a second oscillator, odd harmonics: bell-like). */
+enum { T7D_BASS, T7D_SNARE, T7D_TOM };
+typedef struct {
+    uint8_t type;
+    uint16_t tone, clk;             /* tone pitch, click pitch (Hz) */
+    int8_t bend;                    /* semitones: + down as it dies, - up */
+    uint8_t bsd, dec;               /* the bend's time, the decay (decay codes) */
+    uint8_t fp, fsw, fsd;           /* filter pitch, filter sweep (filter codes above it), the sweep's time */
+    uint8_t res, skin, skr;         /* resonance (0..240), second skin level, its ratio x4 */
+    uint8_t bal, clv, sens, mode;   /* balance (0 noise .. 255 tone), click level, sensitivity, filter mode */
+} t7_sds_t;
+#define D(ty, t, c, b, bs, de, fp, fw, fd, re, sk, sr, ba, cl, se, m) \
+    {T7D_##ty, t, c, b, bs, de, fp, fw, fd, re, sk, sr, ba, cl, se, T7N_##m}
+#define T7_SDS_KIT 2u               /* T7_SYN's kit 3: ANALOG */
+static const t7_sds_t T7_SDSV[15] = {   /* BD1 BD2 SD1 SD2 SD3 T1 T2 T3 T4 T5 BOM HH OH CLK RIM */
+    D(BASS, 58, 1500, 10, 11, 19, 10, 14, 12, 0, 0, 4, 225, 150, 120, LP),
+    D(BASS, 46, 900, 16, 14, 21, 9, 16, 14, 30, 0, 4, 235, 190, 120, LP),
+    D(SNARE, 190, 2500, 4, 10, 15, 18, 10, 12, 110, 0, 4, 100, 120, 140, LP),
+    D(SNARE, 230, 3000, -3, 10, 14, 20, 9, 11, 190, 0, 4, 80, 100, 140, LP),
+    D(SNARE, 260, 3500, 8, 9, 13, 22, 8, 10, 60, 0, 4, 150, 170, 140, LP),
+    D(TOM, 260, 1000, 12, 17, 19, 14, 13, 15, 40, 60, 11, 230, 90, 120, LP),
+    D(TOM, 200, 1000, 12, 17, 19, 14, 13, 15, 40, 60, 11, 230, 90, 120, LP),
+    D(TOM, 155, 1000, 12, 17, 20, 13, 13, 15, 40, 60, 11, 230, 90, 120, LP),
+    D(TOM, 120, 1000, 12, 17, 20, 13, 13, 15, 40, 60, 11, 230, 90, 120, LP),
+    D(TOM, 90, 1000, 12, 17, 21, 12, 13, 15, 40, 60, 11, 230, 90, 120, LP),
+    D(TOM, 68, 600, 24, 18, 23, 11, 18, 17, 30, 40, 11, 245, 120, 120, LP),
+    D(SNARE, 400, 6000, 0, 4, 10, 27, 3, 6, 0, 0, 4, 0, 0, 80, HP),
+    D(SNARE, 400, 6000, 0, 4, 17, 26, 3, 10, 0, 0, 4, 0, 0, 80, HP),
+    D(BASS, 2000, 4000, 0, 4, 5, 28, 3, 4, 0, 0, 4, 230, 220, 60, LP),
+    D(SNARE, 850, 2500, 0, 4, 8, 26, 4, 6, 150, 80, 11, 200, 200, 80, LP),
+};
+#undef D
