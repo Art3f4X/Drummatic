@@ -145,8 +145,11 @@ static void fm1_main(void)
     {                                               /* the start screen: 5 s, or until a button or key */
         uint32_t t, held = fm1_in.buttons, keys = fm1_in.notes;   /* (held at power-on: not a skip) */
         for (t = 0; t < 100u; t++) {
+            uint32_t t0 = fm1_ms;
             fm1_wdt_feed();
-            fm1_delay_ms(50);
+            draw_boot_frame(t);                     /* ui_menu.c: the band's wipe and beat */
+            while (fm1_ms - t0 < 50u)
+                fm1_delay_ms(1);
             if ((fm1_in.buttons & ~held) || (fm1_in.notes & ~keys))
                 break;
             held &= fm1_in.buttons;                 /* (let go: a new press skips) */

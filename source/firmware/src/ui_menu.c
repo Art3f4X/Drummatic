@@ -310,37 +310,47 @@ static void boot_grad(int32_t y0, int32_t h, uint16_t k)
 /* the start screen (main.c fm1_main, right after lcd_init): Drummatic's logo on cream, its letters in the four
  * kits' colours as one gradient (white on top .. red at the bottom) on a dark band, the kits' blocks under it;
  * two bands of 120 rows (the canvas holds 124) */
-static void draw_boot_title(void)
+/* the start screen, animated (main.c: a frame every 50 ms, up to 100): black, the logo's cream band wipes open
+ * from the middle (0.5 s), then pulses on a 120 BPM beat, bigger on each bar's one. Only rows 70..169 change. */
+static void draw_boot_frame(uint32_t f)
 {
     static const char *const NAME = "DRUMMATIC";
     const uint16_t black = RGB(0, 0, 0), ink = RGB(0x20, 0x20, 0x20), band = RGB(0xFF, 0xEF, 0xC4);
-    const int32_t by = 94, ty = by + 26;               /* black, the logo's cream band across the middle */
-    uint32_t pass;
-    int32_t sc = md_text_w(&MD_F3, 4, NAME) <= 216 ? 4 : 3;
-    for (pass = 0; pass < 2u; pass++) {
-        int32_t x;
-        uint32_t i;
-        char ch[2] = {0, 0};
-        cv_begin_at(240, 120, pass * 120u, black);
-        cv_oy = -(int32_t)(pass * 120u);             /* (drawn in screen rows) */
-        cv_rect(0, by, 240, 52, band);                 /* the logo: a cream band, its letters one gradient */
-        x = 120 - md_text_w(&MD_F3, sc, NAME) / 2;
-        for (i = 0; NAME[i]; i++) {
-            ch[0] = NAME[i];
-            {                                          /* a thick dark contour, 4 px round */
-                int32_t dx, dy;
-                for (dy = -4; dy <= 4; dy += 2)
-                    for (dx = -4; dx <= 4; dx += 2)
-                        if (dx || dy)
-                            md_text(x + dx, ty - 5 * sc / 2 + dy, &MD_F3, sc, ch, ink);
-            }
-            md_text(x, ty - 5 * sc / 2, &MD_F3, sc, ch, RGB(0xF8, 0x00, 0xF8));   /* key colour: the gradient */
-            x += md_text_w(&MD_F3, sc, ch) + sc;
-        }
-        boot_grad(ty - 5 * sc / 2, (int32_t)MD_F3.h * sc, RGB(0xF8, 0x00, 0xF8));
-        cv_oy = 0;
-        cv_blit(0, pass * 120u);
+    const int32_t wy = 70, by = 94, ty = by + 26;
+    int32_t sc = md_text_w(&MD_F3, 4, NAME) <= 216 ? 4 : 3, w = f < 10u ? (int32_t)(f + 1u) * 24 : 240, p = 0, x;
+    uint32_t i;
+    char ch[2] = {0, 0};
+    if (f >= 10u) {                                    /* the beat: a hit every 10 frames, dying in 4 */
+        uint32_t k = (f - 10u) % 10u, amp = ((f - 10u) / 10u) % 4u ? 6u : 12u;
+        p = k < 4u ? (int32_t)(amp * (4u - k) / 4u) : 0;
     }
+    cv_begin_at(240, 100, (uint32_t)wy, black);
+    cv_oy = -wy;                                       /* (drawn in screen rows) */
+    cv_rect(0, by - p, 240, 52 + 2 * p, band);         /* the band: taller on the beat */
+    x = 120 - md_text_w(&MD_F3, sc, NAME) / 2;
+    for (i = 0; NAME[i]; i++) {
+        int32_t dx, dy;
+        ch[0] = NAME[i];
+        for (dy = -4; dy <= 4; dy += 2)                /* a thick dark contour, 4 px round */
+            for (dx = -4; dx <= 4; dx += 2)
+                if (dx || dy)
+                    md_text(x + dx, ty - 5 * sc / 2 + dy, &MD_F3, sc, ch, ink);
+        md_text(x, ty - 5 * sc / 2, &MD_F3, sc, ch, RGB(0xF8, 0x00, 0xF8));   /* key colour: the gradient */
+        x += md_text_w(&MD_F3, sc, ch) + sc;
+    }
+    boot_grad(ty - 5 * sc / 2, (int32_t)MD_F3.h * sc, RGB(0xF8, 0x00, 0xF8));
+    if (w < 240) {                                     /* the wipe: black outside the opening */
+        cv_rect(0, wy, 120 - w / 2, 100, black);
+        cv_rect(120 + w / 2, wy, 120 - w / 2, 100, black);
+    }
+    cv_oy = 0;
+    cv_blit(0, (uint32_t)wy);
+}
+
+static void draw_boot_title(void)
+{
+    lcd_fill(0, 0, 240, 240, C_BLACK);
+    draw_boot_frame(0);
 }
 
 /* menu: SELECT moves, OCT+ confirms, OCT- cancels (ABOUT -> list -> close) */
