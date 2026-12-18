@@ -16,7 +16,7 @@ import fm1_install
 
 HERE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 PKG = os.path.join(HERE, "drummatic.fwsc")
-BLUE, INK, BG = "#2EB1E3", "#222222", "#E8E8E8"
+BLUE, INK, BG = "#E8332A", "#222222", "#FFEFC4"  # red accent on cream
 
 
 class Out(io.TextIOBase):
@@ -37,7 +37,10 @@ def main():
     root.configure(bg=BG)
     root.geometry("440x260")
     root.resizable(False, False)
-    tk.Frame(root, bg=BLUE, height=10).pack(fill="x")
+    strip = tk.Frame(root, bg=BG)                      # the kits' colours: red, orange, yellow, white
+    strip.pack(fill="x")
+    for c in ("#E8332A", "#F28C28", "#F2C81E", "#FFFFFF"):
+        tk.Frame(strip, bg=c, height=10).pack(side="left", fill="x", expand=True)
     tk.Label(root, text="DRUMMATIC", font=("Segoe UI", 20, "bold"), bg=BG, fg=INK).pack(pady=(14, 0))
     tk.Label(root, text="Plug the FM-1 into this computer (USB data cable),\nthen press Install.",
              font=("Segoe UI", 10), bg=BG, fg=INK).pack(pady=8)
