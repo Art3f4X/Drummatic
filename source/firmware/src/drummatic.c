@@ -1203,7 +1203,7 @@ static void t7_fx_globals(void)
 /* ------------------------------------------------------------------ input --- */
 
 static int t7_held(uint32_t label) { return (fm1_in.buttons >> panel.btn[label]) & 1u; }
-static int t7_edit_held(void) { return t7_held(B_EDIT) || t7_held(B_SCL); }   /* EDIT (or SEL) + key: the voice */
+static int t7_edit_held(void) { return t7_held(B_EDIT); }   /* EDIT + key: the voice (SEL + key: the kit) */
 
 static void t7_pat_name(char *b, uint32_t pat)      /* "A1" .. "A64": the bank's letter */
 {
@@ -1377,7 +1377,7 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
                 t7_store_kit(k - T7_NKITS);
             else
                 t7_say("NOT SAVED");
-        } else if (t7.kitpage) {                /* the kit list: key n = kit n */
+        } else if (t7.kitpage || (t7_held(B_SCL) && !t7_edit_held())) {   /* the kit list / SEL + key: kit n */
             if (k < T7_NLIST) {
                 t7_set_kit(k);
                 if (t7.sel < T7_INST)
@@ -1560,7 +1560,7 @@ static int t7_leds(void)
         int on;
         if (t7.kitpage && t7.storing)
             on = k >= T7_NKITS && k < T7_NLIST;        /* SAVE: where it can go */
-        else if (t7.kitpage)
+        else if (t7.kitpage || (t7_held(B_SCL) && !t7_edit_held() && !t7.picking))
             on = k == t7.kit;                          /* the kit picked */
         else if (t7_edit_held() || t7.picking)
             on = k == t7.sel;                          /* the instrument picked */
@@ -1796,7 +1796,7 @@ static void t7_scene(int sel_mode)
     cv_rect(T7_GX - 2, 13, 1, T7_GY + (int32_t)T7_ROWS * T7_RP - 13, ink);
     cv_rect(0, T7_GY + (int32_t)T7_ROWS * T7_RP + 1, 240, 1, ink);
 
-    if (sel_mode) {                                    /* SEL / the top black key held: the 16 keys' sounds,
+    if (sel_mode == 1 || sel_mode == 2) {              /* EDIT / the top black key held: the 16 keys' sounds,
                                                         * each in its machine's colour */
         if (sel_mode == 2 && t7.sel < T7_INST) {       /* the picker: the key's sound, its kit */
             str_cpy(b, "KEY ", sizeof b);
@@ -1823,8 +1823,8 @@ static void t7_scene(int sel_mode)
         }
         return;
     }
-    if (t7.kitpage) {                                  /* LFO: the kits, key n / KNOB 1 */
-        t7_tx(4, T7_INFO_Y, 1, t7.storing ? "SAVE TO: KEY 5-8" : "KIT: KEY 1-8   SAVE: STORE", ink);
+    if (t7.kitpage || sel_mode == 3) {                 /* LFO / SEL held: the kits, key n / KNOB 1 */
+        t7_tx(4, T7_INFO_Y, 1, t7.storing ? "SAVE TO: KEY 5-8" : sel_mode == 3 ? "SEL + KEY 1-8: KIT" : "KIT: KEY 1-8   SAVE: STORE", ink);
         for (i = 0; i < T7_NLIST && i < 8u; i++) {     /* sound kits left, user kits right */
             int32_t x = 2 + (int32_t)(i / 4u) * 119, y = T7_INFO_Y + 10 + (int32_t)(i % 4u) * 19, w = 117;
             int used = i < T7_NKITS || t7.ukit[i - T7_NKITS].used;
@@ -1942,7 +1942,7 @@ static int t7_draw(void)
     int32_t oy;
     if (!t7.on)
         return 0;
-    sel_mode = t7.picking ? 2 : t7_edit_held();
+    sel_mode = t7.picking ? 2 : t7_edit_held() ? 1 : t7_held(B_SCL) ? 3 : 0;   /* 3: SEL, the kit list */
     if (ui.force) {                                    /* someone else drew (an update session): all again */
         ui.force = 0;
         t7.force = 1;
