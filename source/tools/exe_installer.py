@@ -39,7 +39,7 @@ def main():
     root.resizable(False, False)
     strip = tk.Frame(root, bg=BG)                      # the kits' colours: red, orange, yellow, white
     strip.pack(fill="x")
-    for c in ("#E8332A", "#F28C28", "#F2C81E", "#FFFFFF"):
+    for c in ("#2EB1E3", "#E8332A", "#F28C28", "#FFFFFF"):   # the kits: SDS, LATIN, DRUMS, FM
         tk.Frame(strip, bg=c, height=10).pack(side="left", fill="x", expand=True)
     tk.Label(root, text="DRUMMATIC", font=("Segoe UI", 20, "bold"), bg=BG, fg=INK).pack(pady=(14, 0))
     tk.Label(root, text="Plug the FM-1 into this computer (USB data cable),\nthen press Install.",
