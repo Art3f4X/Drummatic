@@ -279,8 +279,34 @@ static void menu_close(void)
     go_home();                                         /* HOME in the mode last shown */
 }
 
+/* the logo's gradient: the rows y0 .. y0+h-1 (screen), pixels in the key colour k recoloured white at the top
+ * through yellow and orange to red at the bottom */
+static void boot_grad(int32_t y0, int32_t h, uint16_t k)
+{
+    static const uint8_t S[4][3] = {{0xFF, 0xFF, 0xFF}, {0xF2, 0xC8, 0x1E}, {0xF2, 0x8C, 0x28}, {0xE8, 0x33, 0x2A}};
+    uint16_t sk = swap16(k);
+    int32_t y;
+    for (y = 0; y < h; y++) {
+        int32_t cy = y0 + y + cv_oy - cv_wy, f = h > 1 ? y * 3 * 256 / (h - 1) : 0, i = f >> 8, t = f & 255, x;
+        uint32_t c[3], j;
+        uint16_t sc;
+        if (cy < 0 || cy >= (int32_t)cv_h)
+            continue;
+        if (i >= 3) {
+            i = 2;
+            t = 256;
+        }
+        for (j = 0; j < 3u; j++)
+            c[j] = (uint32_t)((S[i][j] * (256 - t) + S[i + 1][j] * t) >> 8);
+        sc = swap16(RGB(c[0], c[1], c[2]));
+        for (x = 0; x < (int32_t)cv_w; x++)
+            if (cv_px[(uint32_t)cy * cv_w + (uint32_t)x] == sk)
+                cv_px[(uint32_t)cy * cv_w + (uint32_t)x] = sc;
+    }
+}
+
 /* the start screen (main.c fm1_main, right after lcd_init): Drummatic's logo on cream, its letters in the four
- * kits' colours (LATIN red, DRUMS orange, ANALOG yellow, FM white) on a dark band, the kits' blocks under it;
+ * kits' colours as one gradient (white on top .. red at the bottom) on a dark band, the kits' blocks under it;
  * two bands of 120 rows (the canvas holds 124) */
 static void draw_boot_title(void)
 {
@@ -301,9 +327,10 @@ static void draw_boot_title(void)
         x = 120 - md_text_w(&MD_F3, sc, NAME) / 2;
         for (i = 0; NAME[i]; i++) {
             ch[0] = NAME[i];
-            md_text(x, 88 - 5 * sc / 2, &MD_F3, sc, ch, kc[i % 4u]);
+            md_text(x, 88 - 5 * sc / 2, &MD_F3, sc, ch, RGB(0xF8, 0x00, 0xF8));   /* key colour: the gradient */
             x += md_text_w(&MD_F3, sc, ch) + sc;
         }
+        boot_grad(88 - 5 * sc / 2, (int32_t)MD_F3.h * sc, RGB(0xF8, 0x00, 0xF8));
         md_text(120 - md_text_w(&MD_F3, 1, SUB) / 2, 126, &MD_F3, 1, SUB, ink);
         for (k = 0; k < 4; k++) {                      /* the kits: their colour blocks */
             int32_t bx = 12 + k * 56;
