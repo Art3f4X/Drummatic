@@ -280,13 +280,13 @@ static void menu_close(void)
 }
 
 /* the start screen (main.c fm1_main, right after lcd_init): Drummatic's logo on cream, its letters in the four
- * kits' colours (LATIN blue, DRUMS orange, ANALOG yellow, FM violet) on a dark band, the kits' blocks under it;
+ * kits' colours (LATIN red, DRUMS orange, ANALOG yellow, FM white) on a dark band, the kits' blocks under it;
  * two bands of 120 rows (the canvas holds 124) */
 static void draw_boot_title(void)
 {
     static const char *const NAME = "DRUMMATIC", *const SUB = "SYNTH DRUM MACHINE";
     const uint16_t cream = RGB(0xFF, 0xEF, 0xC4), ink = RGB(0x20, 0x20, 0x20);
-    const uint16_t kc[4] = {RGB(0x2E, 0xB1, 0xE3), RGB(0xD2, 0x6E, 0x4F), RGB(0xF2, 0xC8, 0x1E), RGB(0xA8, 0x7C, 0xE8)};
+    const uint16_t kc[4] = {RGB(0xE8, 0x33, 0x2A), RGB(0xF2, 0x8C, 0x28), RGB(0xF2, 0xC8, 0x1E), RGB(0xFF, 0xFF, 0xFF)};
     uint32_t pass;
     int32_t sc = md_text_w(&MD_F3, 4, NAME) <= 216 ? 4 : 3;
     for (pass = 0; pass < 2u; pass++) {
