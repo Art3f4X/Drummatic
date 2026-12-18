@@ -1529,10 +1529,10 @@ static void t7_scene(int sel_mode)
             int32_t w = T7_GX - 3;
             if (bb >= 0 && t7.sel == bb)               /* the row's second sound edited: its pack's colour */
                 ca = T7_LAY_TAG(t7_lay(t7.src_kit[bb]));
-            cv_rect(0, cy - 5, w, 11, ca);              /* the whole square: one pack's colour */
+            cv_rect(0, cy - 6, w, T7_RP, ca);            /* the whole square: one pack's colour */
             if (is_sel) {                              /* the row edited: a thick frame */
-                cv_frame(0, cy - 5, w, 11, ink);
-                cv_frame(1, cy - 4, w - 2, 9, ink);
+                cv_frame(0, cy - 6, w, T7_RP, ink);
+                cv_frame(1, cy - 5, w - 2, T7_RP - 2, ink);
             }
             {                                          /* the name's ink: the row's VOL (15 ink .. 0 gone) */
                 uint32_t lv = a < (int)T7_INST ? t7.level[a] : 30u;
