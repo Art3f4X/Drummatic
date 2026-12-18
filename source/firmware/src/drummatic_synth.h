@@ -51,9 +51,26 @@ typedef struct {
 #define S(w, f, sw, sd, fr, fi, fd, td, tl, nl, nd, nm, nc, nq, bu, bs) \
     {T7W_##w, f, sw, sd, fr, fi, fd, td, tl, nl, nd, T7N_##nm, nc, nq, bu, bs}
 #define T7_NSYN 4u
-static const char *const T7_SYN_NAME[T7_NSYN] = {"LATIN", "DRUMS", "ANALOG", "FM"};
-static const uint8_t T7_SYN_LAY[T7_NSYN] = {0, 1, 3, 4};
+static const char *const T7_SYN_NAME[T7_NSYN] = {"SDS", "LATIN", "DRUMS", "FM"};
+static const uint8_t T7_SYN_LAY[T7_NSYN] = {3, 0, 1, 4};
 static const t7_syn_t T7_SYN[T7_NSYN][15] = {
+    {   /* SDS: BD1 BD2 SD1 SD2 SD3 T1 T2 T3 T4 T5 BOM HH OH CLK RIM */
+        S(SINE, 55, 36, 10, 0, 0, 0, 19, 255, 90, 3, LP, 24, 0, 0, 0),
+        S(SINE, 45, 40, 12, 0, 0, 0, 21, 255, 60, 3, LP, 22, 0, 0, 0),
+        S(SINE, 200, 12, 10, 0, 0, 0, 14, 170, 220, 17, LP, 26, 0, 0, 0),
+        S(SINE, 240, 12, 9, 0, 0, 0, 13, 150, 230, 15, BP, 22, 40, 0, 0),
+        S(SINE, 170, 24, 12, 0, 0, 0, 15, 190, 160, 15, LP, 25, 0, 0, 0),
+        S(SINE, 260, 19, 15, 0, 0, 0, 19, 240, 40, 5, LP, 22, 0, 0, 0),
+        S(SINE, 200, 19, 15, 0, 0, 0, 19, 240, 40, 5, LP, 22, 0, 0, 0),
+        S(SINE, 155, 19, 15, 0, 0, 0, 20, 240, 40, 5, LP, 21, 0, 0, 0),
+        S(SINE, 120, 19, 15, 0, 0, 0, 20, 240, 40, 5, LP, 21, 0, 0, 0),
+        S(SINE, 90, 19, 16, 0, 0, 0, 21, 240, 40, 5, LP, 20, 0, 0, 0),
+        S(SINE, 70, 24, 18, 0, 0, 0, 23, 255, 30, 4, LP, 18, 0, 0, 0),
+        S(SINE, 100, 0, 0, 0, 0, 0, 0, 0, 220, 10, HP, 29, 0, 0, 0),
+        S(SINE, 100, 0, 0, 0, 0, 0, 0, 0, 220, 18, HP, 28, 0, 0, 0),
+        S(SINE, 3000, 0, 0, 0, 0, 0, 3, 150, 200, 2, BP, 28, 60, 0, 0),
+        S(SINE, 900, 0, 0, 6, 50, 6, 7, 220, 0, 0, LP, 0, 0, 0, 0),
+    },
     {   /* 727: HBG LBG MHC OHC LCG HTB LTB HAG LAG CAB MRC SWH LWH QUI STC */
         S(SINE, 480, 3, 6, 0, 0, 0, 13, 230, 40, 3, HP, 28, 0, 0, 0),
         S(SINE, 330, 3, 6, 0, 0, 0, 14, 230, 40, 3, HP, 28, 0, 0, 0),
@@ -88,23 +105,6 @@ static const t7_syn_t T7_SYN[T7_NSYN][15] = {
         S(METAL, 330, 0, 0, 0, 0, 0, 0, 160, 160, 24, HP, 25, 0, 0, 0),
         S(METAL, 520, 0, 0, 0, 0, 0, 0, 220, 40, 24, BP, 27, 80, 0, 0),
     },
-    {   /* SDS: BD1 BD2 SD1 SD2 SD3 T1 T2 T3 T4 T5 BOM HH OH CLK RIM */
-        S(SINE, 55, 36, 10, 0, 0, 0, 19, 255, 90, 3, LP, 24, 0, 0, 0),
-        S(SINE, 45, 40, 12, 0, 0, 0, 21, 255, 60, 3, LP, 22, 0, 0, 0),
-        S(SINE, 200, 12, 10, 0, 0, 0, 14, 170, 220, 17, LP, 26, 0, 0, 0),
-        S(SINE, 240, 12, 9, 0, 0, 0, 13, 150, 230, 15, BP, 22, 40, 0, 0),
-        S(SINE, 170, 24, 12, 0, 0, 0, 15, 190, 160, 15, LP, 25, 0, 0, 0),
-        S(SINE, 260, 19, 15, 0, 0, 0, 19, 240, 40, 5, LP, 22, 0, 0, 0),
-        S(SINE, 200, 19, 15, 0, 0, 0, 19, 240, 40, 5, LP, 22, 0, 0, 0),
-        S(SINE, 155, 19, 15, 0, 0, 0, 20, 240, 40, 5, LP, 21, 0, 0, 0),
-        S(SINE, 120, 19, 15, 0, 0, 0, 20, 240, 40, 5, LP, 21, 0, 0, 0),
-        S(SINE, 90, 19, 16, 0, 0, 0, 21, 240, 40, 5, LP, 20, 0, 0, 0),
-        S(SINE, 70, 24, 18, 0, 0, 0, 23, 255, 30, 4, LP, 18, 0, 0, 0),
-        S(SINE, 100, 0, 0, 0, 0, 0, 0, 0, 220, 10, HP, 29, 0, 0, 0),
-        S(SINE, 100, 0, 0, 0, 0, 0, 0, 0, 220, 18, HP, 28, 0, 0, 0),
-        S(SINE, 3000, 0, 0, 0, 0, 0, 3, 150, 200, 2, BP, 28, 60, 0, 0),
-        S(SINE, 900, 0, 0, 6, 50, 6, 7, 220, 0, 0, LP, 0, 0, 0, 0),
-    },
     {   /* FM: BD1 BD2 SD1 SD2 LT MT HT WOOD BELL CLAP GLASS HAT OHAT GONG RIDE */
         S(SINE, 60, 18, 8, 4, 120, 7, 18, 255, 0, 0, LP, 0, 0, 0, 0),
         S(SINE, 50, 12, 9, 6, 80, 9, 20, 255, 0, 0, LP, 0, 0, 0, 0),
@@ -125,7 +125,7 @@ static const t7_syn_t T7_SYN[T7_NSYN][15] = {
 };
 #undef S
 
-/* ---- the SDS kit (ANALOG): every voice built like a Simmons SDS-800 channel ----
+/* ---- the SDS kit (kit 1): every voice built like a Simmons SDS-800 channel ----
  * a tone oscillator (TONE PITCH) bent up or down as it dies (BEND), a noise source, mixed (NOISE-TONE BALANCE)
  * and sent through one low-pass filter (FILTER PITCH) that opens on the hit and closes again (FILTER SWEEP, as
  * much as the hit is hard: SENSITIVITY), one decay for it all (DECAY), a click on top (CLICK LEVEL). The third
@@ -143,7 +143,7 @@ typedef struct {
 } t7_sds_t;
 #define D(ty, t, c, b, bs, de, fp, fw, fd, re, sk, sr, ba, cl, se, m) \
     {T7D_##ty, t, c, b, bs, de, fp, fw, fd, re, sk, sr, ba, cl, se, T7N_##m}
-#define T7_SDS_KIT 2u               /* T7_SYN's kit 3: ANALOG */
+#define T7_SDS_KIT 0u               /* T7_SYN's kit 1: SDS */
 static const t7_sds_t T7_SDSV[15] = {   /* BD1 BD2 SD1 SD2 SD3 T1 T2 T3 T4 T5 BOM HH OH CLK RIM */
     D(BASS, 58, 1500, 10, 11, 19, 10, 14, 12, 0, 0, 4, 225, 150, 120, LP),
     D(BASS, 46, 900, 16, 14, 21, 9, 16, 14, 30, 0, 4, 235, 190, 120, LP),
