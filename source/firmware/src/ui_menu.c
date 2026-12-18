@@ -311,7 +311,7 @@ static void boot_grad(int32_t y0, int32_t h, uint16_t k)
 static void draw_boot_title(void)
 {
     static const char *const NAME = "DRUMMATIC", *const SUB = "SYNTH DRUM MACHINE";
-    const uint16_t cream = RGB(0xFF, 0xEF, 0xC4), ink = RGB(0x20, 0x20, 0x20);
+    const uint16_t cream = RGB(0x20, 0x20, 0x20), ink = RGB(0x20, 0x20, 0x20), lite = RGB(0xED, 0xED, 0xED);  /* the installer page's dark */
     const uint16_t kc[4] = {RGB(0xE8, 0x33, 0x2A), RGB(0xF2, 0x8C, 0x28), RGB(0xF2, 0xC8, 0x1E), RGB(0xFF, 0xFF, 0xFF)};
     uint32_t pass;
     int32_t sc = md_text_w(&MD_F3, 4, NAME) <= 216 ? 4 : 3;
@@ -331,7 +331,7 @@ static void draw_boot_title(void)
             x += md_text_w(&MD_F3, sc, ch) + sc;
         }
         boot_grad(88 - 5 * sc / 2, (int32_t)MD_F3.h * sc, RGB(0xF8, 0x00, 0xF8));
-        md_text(120 - md_text_w(&MD_F3, 1, SUB) / 2, 126, &MD_F3, 1, SUB, ink);
+        md_text(120 - md_text_w(&MD_F3, 1, SUB) / 2, 126, &MD_F3, 1, SUB, lite);
         for (k = 0; k < 4; k++) {                      /* the kits: their colour blocks */
             int32_t bx = 12 + k * 56;
             cv_rect(bx, 156, 48, 48, kc[k]);
