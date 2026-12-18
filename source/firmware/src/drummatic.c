@@ -160,6 +160,7 @@ static struct {
     uint8_t drawn_tick, drawn_sel_mode;
     uint32_t rec_t0;                /* REC held since */
     uint32_t msg_t;                 /* a message's frames left */
+    uint32_t bank_t;                /* the bank box's frames left (over everything) */
     char msg[24];
     t7_voice_t v[T7_NGRP];
     /* FX (the black keys, the FX page) */
@@ -463,7 +464,6 @@ static int t7_unsaved(void)
 /* SEL + OCT: the next bank (its 64 patterns into RAM; unsaved edits: saved first, stopped) */
 static void t7_set_bank(uint32_t nb)
 {
-    static const char *const M[T7_NBANK] = {"BANK A LATIN", "BANK B DRUMS", "BANK C ANALOG", "BANK D FM"};
     nb %= T7_NBANK;
     if (nb == t7.bank)
         return;
@@ -485,7 +485,8 @@ static void t7_set_bank(uint32_t nb)
         t7_factory();
     t7.bank_crc = t7_bank_crc();
     t7.saved_crc = t7_crc();                           /* (the bank moved: the main store's mark as it was) */
-    t7_say(M[nb]);
+    t7.bank_t = 60u;                                   /* the big bank box, over everything */
+    t7.dirty = 1;
 }
 
 /* ------------------------------------------------------------------ audio (ISR) --- */
@@ -1681,6 +1682,23 @@ static void t7_scene(int sel_mode)
     }
 }
 
+/* SEL + OCT: the bank picked, big, over everything: its letter and kit in the kit's colour */
+static void t7_bank_box(void)
+{
+    static const char *const K[T7_NBANK] = {"LATIN", "DRUMS", "ANALOG", "FM"};
+    char l[2] = {0, 0};
+    uint32_t b = t7.bank % T7_NBANK;
+    uint16_t ink = T7_INK, c = T7_LAY_TAG(T7_SYN_LAY[b]);
+    l[0] = (char)('A' + b);
+    cv_rect(30, 60, 180, 120, c);
+    cv_frame(30, 60, 180, 120, ink);
+    cv_frame(31, 61, 178, 118, ink);
+    cv_frame(32, 62, 176, 116, ink);
+    md_text(120 - md_text_w(&MD_F3, 2, "BANK") / 2, 70, &MD_F3, 2, "BANK", ink);
+    md_text(120 - md_text_w(&MD_F3, 8, l) / 2, 92, &MD_F3, 8, l, ink);
+    md_text(120 - md_text_w(&MD_F3, 2, K[b]) / 2, 160, &MD_F3, 2, K[b], ink);
+}
+
 /* the screen, once a frame: 1 = the 727 drew it (Hortator's ui_draw returns) */
 static int t7_draw(void)
 {
@@ -1696,6 +1714,8 @@ static int t7_draw(void)
     }
     if (t7.msg_t && !--t7.msg_t)
         t7.dirty = 1;
+    if (t7.bank_t && !--t7.bank_t)
+        t7.dirty = 1;
     if (!t7.force && !t7.dirty && t7.drawn_tick == t7.tick && t7.drawn_sel_mode == sel_mode)
         return 1;
     t7.drawn_tick = t7.tick;
@@ -1707,6 +1727,8 @@ static int t7_draw(void)
     for (y = 0; y < 240u; y += 120u) {                 /* two strips: the canvas holds 240 x 124 */
         cv_begin_win(0, y, 240, 120, y, T7_BG);
         t7_scene(sel_mode);
+        if (t7.bank_t)
+            t7_bank_box();
         cv_blit(0, 0);
     }
     cv_oy = oy;
