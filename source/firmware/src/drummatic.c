@@ -145,9 +145,9 @@ static struct {
     uint8_t next_pat;               /* the pattern to switch to at the bar */
     uint8_t shuffle;                /* 0..6 (the 727's SHUFFLE) */
     int16_t bpm;                    /* 40..250 */
-    uint8_t level[T7_INST];         /* 0..30 */
+    uint8_t level[T7_INST];         /* 0..50 (30: as before; above: louder) */
     int8_t tune[T7_INST];           /* semitones -24..+24 */
-    uint8_t decay[T7_INST];         /* 0..30 (30: the whole sample) */
+    uint8_t decay[T7_INST];         /* 0..50 (30: the whole sample; synth: above, longer) */
     uint8_t cut[T7_INST];           /* 0..15 (15: open) */
     uint8_t ready;
     uint8_t save_due;               /* SAVE while playing: written at the stop */
@@ -400,8 +400,8 @@ static int t7_load(void)                               /* 1: the bank came from 
             uint32_t j = i % T7_INST, q;
             u->src_kit[j] %= T7_NKITS;
             u->src_snd[j] %= T7_INST;
-            u->level[j] = (uint8_t)clamp(u->level[j], 0, 30);
-            u->decay[j] = (uint8_t)clamp(u->decay[j], 0, 30);
+            u->level[j] = (uint8_t)clamp(u->level[j], 0, 50);
+            u->decay[j] = (uint8_t)clamp(u->decay[j], 0, 50);
             u->cut[j] = (uint8_t)clamp(u->cut[j], 0, 30);
             u->tune[j] = (int8_t)clamp(u->tune[j], -24, 24);
             for (q = 0; q < 4u; q++)
@@ -446,8 +446,8 @@ static int t7_load(void)                               /* 1: the bank came from 
             }
     for (i = 0; i < T7_INST; i++) {
         uint32_t x2 = t7_st.version < 5 ? 2u : 1u;     /* saved with knobs 0..15: doubled */
-        t7.level[i] = (uint8_t)clamp(t7_st.level[i] * x2, 0, 30);
-        t7.decay[i] = (uint8_t)clamp(t7_st.decay[i] * x2, 0, 30);
+        t7.level[i] = (uint8_t)clamp(t7_st.level[i] * x2, 0, 50);
+        t7.decay[i] = (uint8_t)clamp(t7_st.decay[i] * x2, 0, 50);
         t7.cut[i] = (uint8_t)clamp(t7_st.cut[i] * x2, 0, 30);
         t7.tune[i] = (int8_t)clamp(t7_st.tune[i], -24, 24);
     }
@@ -878,7 +878,7 @@ static void t7_hit(uint32_t inst, int acc)
     v->prev = v->cur = 0;
     v->inc = (uint32_t)(((uint64_t)z->rate * pow2_q16((int32_t)t7.tune[inst] * 16)) >> 16);
     v->gain = g;
-    v->end = z->n * ((uint32_t)t7.decay[inst] + 1u) / 31u;        /* DECAY: the length kept */
+    v->end = z->n * ((uint32_t)(t7.decay[inst] > 30u ? 30u : t7.decay[inst]) + 1u) / 31u;        /* DECAY: the length kept */
     if (v->end < 64u)
         v->end = 64u;
     v->fstart = t7.decay[inst] >= 30u ? v->end : v->end - v->end / 3u;   /* the last third fades */
@@ -1449,7 +1449,7 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
     } else if (t7.sel < T7_INST) {
         s = panel_enc(EN_K1);
         if (s) {
-            t7.level[t7.sel] = (uint8_t)clamp(t7.level[t7.sel] + s, 0, 30);
+            t7.level[t7.sel] = (uint8_t)clamp(t7.level[t7.sel] + s, 0, 50);
             t7.dirty = 1;
             if (!t7.playing)
                 t7.audition = (int8_t)t7.sel;
@@ -1463,7 +1463,7 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
         }
         s = panel_enc(EN_K3);
         if (s) {
-            t7.decay[t7.sel] = (uint8_t)clamp(t7.decay[t7.sel] + s, 0, 30);
+            t7.decay[t7.sel] = (uint8_t)clamp(t7.decay[t7.sel] + s, 0, 50);
             t7.dirty = 1;
             if (!t7.playing)                       /* stopped only: the selected sound */
                 t7.audition = (int8_t)t7.sel;
@@ -1734,7 +1734,7 @@ static void t7_scene(int sel_mode)
                 uint32_t lv = a < (int)T7_INST ? t7.level[a] : 30u;
                 if (bb >= 0 && t7.level[bb] > lv)
                     lv = t7.level[bb];
-                md_text(3, cy - 2, &MD_F3, 1, T7_ROW_NAME[r], t7_mix565(ink, ca, lv / 2u));
+                md_text(3, cy - 2, &MD_F3, 1, T7_ROW_NAME[r], t7_mix565(ink, ca, (lv > 30u ? 30u : lv) / 2u));
             }
         }
         cv_hdot(T7_GX, 239, cy, ink);
