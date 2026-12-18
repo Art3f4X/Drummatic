@@ -36,7 +36,7 @@
 #define T7_NGRP 9u
 enum { FX_STUT, FX_VINYL, FX_TAPE, FX_CRUSH, FX_VERB, FX_SOLO, FX_DLY, FX_N };   /* the effects (FX page) */
 #define T7_INK 0x2104u              /* .. dark grey ink (#202020) */
-#define T7_BLUE RGB(0x2E, 0xB1, 0xE3) /* the 727's accent: light blue */
+#define T7_BLUE RGB(0xE8, 0x33, 0x2A) /* LATIN: red */
 
 /* two layouts (gen_samples.py TR7_KIT_LAYOUT): 0 the 727's Latin set, 1 the 707's drums. Voice groups: a new hit
  * cuts its group's sound (the 727's pairs; the 707's shared buttons and its hats) */
@@ -92,10 +92,10 @@ static const char *t7_kit_name(uint32_t k);
 #define T7_NAME T7_NAME_L[T7_LAYOUT]
 #define T7_CODE T7_CODE_L[T7_LAYOUT]
 #define T7_ROW_NAME T7_ROW_NAME_L[T7_LAYOUT]
-#define T7_ORANGE RGB(0xD2, 0x6E, 0x4F) /* the 707's accent */
+#define T7_ORANGE RGB(0xF2, 0x8C, 0x28) /* DRUMS: orange */
 #define T7_LINN RGB(0xA0, 0x6A, 0x38)   /* the LinnDrum's: woodgrain brown */
-#define T7_SDS RGB(0xF2, 0xC8, 0x1E)    /* the SDS7's: yellow */
-#define T7_FM RGB(0xA8, 0x7C, 0xE8)     /* FM: violet */
+#define T7_SDS RGB(0xF2, 0xC8, 0x1E)    /* ANALOG: yellow */
+#define T7_FM RGB(0xFF, 0xFF, 0xFF)     /* FM: white */
 /* each machine's accent: the STEP strip on top and its name in the kit list; the screen stays light grey */
 #define T7_LAY_TAG(l) ((l) == 1u ? T7_ORANGE : (l) == 2u ? T7_LINN : (l) == 3u ? T7_SDS : (l) == 4u ? T7_FM : T7_BLUE)
 #define T7_TOP T7_LAY_TAG(T7_LAYOUT)
