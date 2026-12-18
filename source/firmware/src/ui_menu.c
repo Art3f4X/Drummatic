@@ -317,22 +317,18 @@ static void boot_grad(int32_t y0, int32_t h, uint16_t k, int32_t sx)
  * kits' colours as one gradient (white on top .. red at the bottom) on a dark band, the kits' blocks under it;
  * two bands of 120 rows (the canvas holds 124) */
 /* the start screen, animated (main.c: a frame every 50 ms, up to 100): black, the logo's cream band wipes open
- * from the middle (0.5 s), then pulses on a 120 BPM beat, bigger on each bar's one. Only rows 70..169 change. */
+ * from the middle (0.5 s), then a shine sweeps across the logo. Only rows 70..169 change. */
 static void draw_boot_frame(uint32_t f)
 {
     static const char *const NAME = "DRUMMATIC";
     const uint16_t black = RGB(0, 0, 0), ink = RGB(0x20, 0x20, 0x20), band = RGB(0xFF, 0xEF, 0xC4);
     const int32_t wy = 70, by = 94, ty = by + 26;
-    int32_t sc = md_text_w(&MD_F3, 4, NAME) <= 216 ? 4 : 3, w = f < 10u ? (int32_t)(f + 1u) * 24 : 240, p = 0, x;
+    int32_t sc = md_text_w(&MD_F3, 4, NAME) <= 216 ? 4 : 3, w = f < 10u ? (int32_t)(f + 1u) * 24 : 240, x;
     uint32_t i;
     char ch[2] = {0, 0};
-    if (f >= 10u) {                                    /* the beat: a hit every 10 frames, dying in 4 */
-        uint32_t k = (f - 10u) % 10u, amp = ((f - 10u) / 10u) % 4u ? 6u : 12u;
-        p = k < 4u ? (int32_t)(amp * (4u - k) / 4u) : 0;
-    }
     cv_begin_at(240, 100, (uint32_t)wy, black);
     cv_oy = -wy;                                       /* (drawn in screen rows) */
-    cv_rect(0, by - p, 240, 52 + 2 * p, band);         /* the band: taller on the beat */
+    cv_rect(0, by, 240, 52, band);                     /* the band */
     x = 120 - md_text_w(&MD_F3, sc, NAME) / 2;
     for (i = 0; NAME[i]; i++) {
         int32_t dx, dy;
