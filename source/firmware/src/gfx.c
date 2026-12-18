@@ -220,6 +220,42 @@ static int32_t md_text(int32_t x, int32_t y, const md_font_t *f, uint32_t sc, co
     return x;
 }
 
+/* md_text at h2 / 2 times the size (3: 1.5x): font pixel k covers k * h2 / 2 .. (k + 1) * h2 / 2, so odd h2 gives
+ * pixels of alternating size; returns the pen x after the string */
+static int32_t md_texth(int32_t x, int32_t y, const md_font_t *f, uint32_t h2, const char *s, uint16_t c)
+{
+    uint32_t pen = 0;                                  /* in half pixels */
+    for (; *s; s++) {
+        uint32_t gi, w, r, k;
+        if (!md_glyph(f, (uint8_t)*s, &gi))
+            continue;
+        w = f->w[gi];
+        for (r = 0; r < f->h; r++) {
+            uint32_t bits = f->rows[gi * f->h + r];
+            int32_t y0 = y + (int32_t)(r * h2 / 2u), y1 = y + (int32_t)((r + 1u) * h2 / 2u);
+            for (k = 0; k < w; k++)
+                if (bits >> (w - 1u - k) & 1u) {
+                    int32_t x0 = x + (int32_t)((pen + k * h2) / 2u), x1 = x + (int32_t)((pen + (k + 1u) * h2) / 2u);
+                    cv_rect(x0, y0, x1 - x0, y1 - y0, c);
+                }
+        }
+        pen += (w + 1u) * h2;
+    }
+    return x + (int32_t)(pen / 2u);
+}
+
+/* the width md_texth draws */
+static int32_t md_texth_w(const md_font_t *f, uint32_t h2, const char *s)
+{
+    uint32_t pen = 0;
+    for (; *s; s++) {
+        uint32_t gi;
+        if (md_glyph(f, (uint8_t)*s, &gi))
+            pen += (f->w[gi] + 1u) * h2;
+    }
+    return pen ? (int32_t)((pen - h2) / 2u) : 0;
+}
+
 /* the width md_text draws, without the gap after the last glyph */
 static int32_t md_text_w(const md_font_t *f, uint32_t sc, const char *s)
 {
