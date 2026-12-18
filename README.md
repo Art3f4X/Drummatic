@@ -62,7 +62,7 @@ The white-key lights show the selected sound's line, with the playing step runni
 
 | 1 | 2 | 3 | 4 |
 |---|---|---|---|
-| volume 0–30 | pitch ±24 semitones | decay 0–30 | filter cut-off 0–30 |
+| **VOL** 1–100 (60 = normal, above: louder) | **PIT** −50…+50 semitones | **DEC** 1–100 (60 = the kit's sound, above: longer) | **CUT** low-pass 1–100 (100 = open) |
 
 ---
 
@@ -225,9 +225,10 @@ Press **FX** again to go back to the sound knobs. FX settings are not saved.
 
 ## 7. The screen
 
-- Top: the step grid. ● = first sound of the row, ○ = second, the playing step is marked.
+- Top: the step grid. ● = first sound of the row, ○ = second, the playing step is marked. The STEP strip numbers the beats (1 5 9 13).
 - Each row's name box has the colour of the kit its sound comes from (a row with two sounds: the first one's, or the second's while you edit it).
-- A row's name gets fainter as its VOL goes down: grey-black at 30, gone at 0.
+- Row names are short (9 letters, e.g. QUI/CHIME, CAB/MARAC, CRSH/RIDE, TOM5/BOOM) so they fit at the bigger text size.
+- A row's name gets fainter as its VOL goes down: grey-black at 60 and up, gone near 1.
 - Bottom: tempo, selected sound + its 4 knob values, pattern, play state.
 - While SEL is held: a picker with all 16 sounds.
 
