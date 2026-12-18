@@ -66,15 +66,15 @@ static const char *const T7_CODE_L[T7_NLAY][T7_NTRK] = {
 /* the LCD's rows, top to bottom; each row holds one or two instruments (a: filled dot, b: ring) */
 #define T7_ROWS 10u
 static const char *const T7_ROW_NAME_L[T7_NLAY][T7_ROWS] = {
-    {"QUIJADA/CHIME", "WHISTLE", "CABASA/MARACAS", "AGOGO", "LOW TIMBALE", "HI TIMBALE", "LOW CONGA", "HI CONGA",
-     "BONGO", "ACCENT"},
-    {"CRASH/RIDE", "HI-HAT", "CLAP/TAMB", "RIM/COWBELL", "HI TOM", "MID TOM", "LOW TOM", "SNARE", "BASS DRUM",
+    {"QUI/CHIME", "WHISTLE", "CAB/MARAC", "AGOGO", "LO TIMBAL", "HI TIMBAL", "LOW CONGA", "HI CONGA",
+     "BONGO", "ACCENT"},       /* (9 characters at most: the name square at 1.5x) */
+    {"CRSH/RIDE", "HI-HAT", "CLAP/TAMB", "RIM/COW", "HI TOM", "MID TOM", "LOW TOM", "SNARE", "BASS DRUM",
      "ACCENT"},
-    {"CRASH/RIDE", "HAT/LONG HAT", "CLAP/TAMB", "STICK/COWBELL", "HI TOM", "MID TOM", "LOW TOM", "SNARE",
+    {"CRSH/RIDE", "HAT/LONG", "CLAP/TAMB", "STICK/COW", "HI TOM", "MID TOM", "LOW TOM", "SNARE",
      "KICK", "ACCENT"},
-    {"CLICK/RIM", "HAT/OPEN", "TOM 5/BOOM", "TOM 3/4", "TOM 2", "TOM 1", "SNARE 3", "SNARE 1/2", "KICK",
+    {"CLICK/RIM", "HAT/OPEN", "TOM5/BOOM", "TOM 3/4", "TOM 2", "TOM 1", "SNARE 3", "SNARE 1/2", "KICK",
      "ACCENT"},
-    {"GONG/RIDE", "FM HAT", "CLAP/GLASS", "WOOD/BELL", "HI TOM", "MID TOM", "LOW TOM", "SNARE", "KICK",
+    {"GONG/RIDE", "FM HAT", "CLP/GLASS", "WOOD/BELL", "HI TOM", "MID TOM", "LOW TOM", "SNARE", "KICK",
      "ACCENT"}};
 #include "drummatic_synth.h"   /* the synth kits: no samples (T7_SYN, T7_NSYN) */
 /* the kits: the sample kits (gen_samples.py TR7_KITS; none in the public build) then the synth kits */
@@ -145,10 +145,10 @@ static struct {
     uint8_t next_pat;               /* the pattern to switch to at the bar */
     uint8_t shuffle;                /* 0..6 (the 727's SHUFFLE) */
     int16_t bpm;                    /* 40..250 */
-    uint8_t level[T7_INST];         /* 0..50 (30: as before; above: louder) */
-    int8_t tune[T7_INST];           /* semitones -24..+24 */
-    uint8_t decay[T7_INST];         /* 0..50 (30: the whole sample; synth: above, longer) */
-    uint8_t cut[T7_INST];           /* 0..15 (15: open) */
+    uint8_t level[T7_INST];         /* 1..100 (60: unity; above: louder) */
+    int8_t tune[T7_INST];           /* semitones -50..+50 */
+    uint8_t decay[T7_INST];         /* 1..100 (60: the kit's sound / the whole sample; above: longer) */
+    uint8_t cut[T7_INST];           /* 1..100 (100: open) */
     uint8_t ready;
     uint8_t save_due;               /* SAVE while playing: written at the stop */
     uint32_t saved_crc;             /* the store as it is in flash (the unsaved mark) */
@@ -195,9 +195,9 @@ static struct {
     uint32_t stut_ord[3];           /* the OP1..3 press order: the last held plays */
 } t7 = {.vr = 4096, .want_stut = PF_N, .stut = PF_N, .ffocus = 0,
         .on = 1, .bpm = 120, .audition = -1, .force = 1,
-        .level = {24, 24, 24, 24, 24, 24, 24, 24, 24, 22, 22, 20, 20, 24, 22},
-        .decay = {30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30},
-        .cut = {30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30}};
+        .level = {48, 48, 48, 48, 48, 48, 48, 48, 48, 44, 44, 40, 40, 48, 44},
+        .decay = {60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60},
+        .cut = {100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100}};
 
 static uint32_t t7_kit_lay(uint32_t k)                 /* a kit list entry's layout (names, groups, colour) */
 {
@@ -277,7 +277,7 @@ static void t7_pack(t7_store_t *d)
 {
     memset(d, 0, (uint32_t)((char *)d->steps - (char *)d));   /* (steps: bank A's, kept while another bank is in RAM) */
     d->magic = T7_MAGIC;
-    d->version = 9;                                  /* 2: factory patterns; 3: sounds; 4: synth; 5: knobs 0..30; 6: user kits; 7: banks; 8: SDS knobs; 9: SDS kit 1 */
+    d->version = 10;                                 /* 2: factory patterns; 3: sounds; 4: synth; 5: knobs 0..30; 6: user kits; 7: banks; 8: SDS knobs; 9: SDS kit 1; 10: knobs 1..100 */
     d->bpm = (uint16_t)t7.bpm;
     d->shuffle = t7.shuffle;
     d->pat = t7.next_pat;
@@ -400,10 +400,15 @@ static int t7_load(void)                               /* 1: the bank came from 
             uint32_t j = i % T7_INST, q;
             u->src_kit[j] %= T7_NKITS;
             u->src_snd[j] %= T7_INST;
-            u->level[j] = (uint8_t)clamp(u->level[j], 0, 50);
-            u->decay[j] = (uint8_t)clamp(u->decay[j], 0, 50);
-            u->cut[j] = (uint8_t)clamp(u->cut[j], 0, 30);
-            u->tune[j] = (int8_t)clamp(u->tune[j], -24, 24);
+            if (t7_st.version < 10) {                  /* saved with 0..50 (30 normal): 1..100 (60 normal) */
+                u->level[j] = (uint8_t)clamp(u->level[j] * 2, 1, 100);
+                u->decay[j] = (uint8_t)clamp(u->decay[j] * 2, 1, 100);
+                u->cut[j] = (uint8_t)clamp(u->cut[j] * 100 / 30, 1, 100);
+            }
+            u->level[j] = (uint8_t)clamp(u->level[j], 1, 100);
+            u->decay[j] = (uint8_t)clamp(u->decay[j], 1, 100);
+            u->cut[j] = (uint8_t)clamp(u->cut[j], 1, 100);
+            u->tune[j] = (int8_t)clamp(u->tune[j], -50, 50);
             for (q = 0; q < 4u; q++)
                 u->syn[j][q] = (uint8_t)clamp(u->syn[j][q], 0, 30);
         }
@@ -446,10 +451,16 @@ static int t7_load(void)                               /* 1: the bank came from 
             }
     for (i = 0; i < T7_INST; i++) {
         uint32_t x2 = t7_st.version < 5 ? 2u : 1u;     /* saved with knobs 0..15: doubled */
-        t7.level[i] = (uint8_t)clamp(t7_st.level[i] * x2, 0, 50);
-        t7.decay[i] = (uint8_t)clamp(t7_st.decay[i] * x2, 0, 50);
-        t7.cut[i] = (uint8_t)clamp(t7_st.cut[i] * x2, 0, 30);
-        t7.tune[i] = (int8_t)clamp(t7_st.tune[i], -24, 24);
+        uint32_t lv = t7_st.level[i] * x2, dc = t7_st.decay[i] * x2, ct = t7_st.cut[i] * x2;
+        if (t7_st.version < 10) {                      /* saved with 0..50 (30 normal): 1..100 (60 normal) */
+            lv *= 2u;
+            dc *= 2u;
+            ct = ct * 100u / 30u;
+        }
+        t7.level[i] = (uint8_t)clamp((int32_t)lv, 1, 100);
+        t7.decay[i] = (uint8_t)clamp((int32_t)dc, 1, 100);
+        t7.cut[i] = (uint8_t)clamp((int32_t)ct, 1, 100);
+        t7.tune[i] = (int8_t)clamp(t7_st.tune[i], -50, 50);
     }
     memcpy(t7.steps, t7_st.steps, sizeof t7.steps);   /* bank A (saved before version 7: the LATIN bank's) */
     if (t7_st.version < 2) {                           /* saved before the factory bank: its empty patterns get it */
@@ -627,11 +638,18 @@ static int32_t t7_syn(t7_voice_t *v, uint32_t av)
     return clamp(out, -32767, 32767);
 }
 
+/* a sound's pitch with the key's PIT (semitones), Hz Q16, at most 20 kHz */
+static uint32_t t7_hz16(uint32_t hz, uint32_t inst)
+{
+    uint64_t f = (uint64_t)hz * pow2_q16((int32_t)t7.tune[inst] * 16);
+    return f > (20000ull << 16) ? 20000u << 16 : (uint32_t)f;
+}
+
 /* a hit on a synth kit's sound: the kit's sound, the key's knobs (VOL PIT DEC CUT, SNAP SWEEP FM COLOR) */
 static void t7_syn_hit(t7_voice_t *v, const t7_syn_t *P, uint32_t inst)
 {
     const uint8_t *kn = t7.syn[inst];
-    int32_t ds = (30 - (int32_t)t7.decay[inst]) / 2, tl = P->tlev, nlv, sw, fi, nc, kq, g;
+    int32_t ds = (60 - (int32_t)t7.decay[inst]) / 4, tl = P->tlev, nlv, sw, fi, nc, kq, g;
     int64_t den;
     uint32_t f16, r;
     /* the knobs add to the kit's sound (15 = as is), so they work on every sound, also one without noise, sweep
@@ -646,7 +664,7 @@ static void t7_syn_hit(t7_voice_t *v, const t7_syn_t *P, uint32_t inst)
     v->wave = P->wave;
     v->nmode = P->nmode;
     v->fmr = (uint8_t)(P->fmr || k2 <= 0 ? P->fmr : 6);           /* (FM up on a sound without: ratio 1.5) */
-    f16 = (uint32_t)(((uint64_t)P->freq * pow2_q16((int32_t)t7.tune[inst] * 16)));   /* Hz, Q16 */
+    f16 = t7_hz16(P->freq, inst);                                /* Hz, Q16 */
     v->binc = (uint32_t)(((uint64_t)f16 * 97392u) >> 16);       /* 2^32 / 44100 per Hz */
     r = sw ? pow2_q16(sw * 16) : 65536u;
     {
@@ -785,7 +803,7 @@ static int32_t t7_sds(t7_voice_t *v, uint32_t av)
 static void t7_sds_hit(t7_voice_t *v, const t7_sds_t *P, uint32_t inst, int acc)
 {
     const uint8_t *a = t7.syn[inst], *b = t7.syn2[inst];
-    int32_t ds = (30 - (int32_t)t7.decay[inst]) / 2, k3 = (int32_t)b[0] - 15;
+    int32_t ds = (60 - (int32_t)t7.decay[inst]) / 4, k3 = (int32_t)b[0] - 15;
     int32_t fp = clamp((int32_t)P->fp + (int32_t)a[0] - 15, 0, 31);
     int32_t fsw = clamp((int32_t)P->fsw + (int32_t)a[1] - 15, 0, 31);
     int32_t bend = clamp((int32_t)P->bend + ((int32_t)a[2] - 15) * 2, -36, 36);
@@ -808,7 +826,7 @@ static void t7_sds_hit(t7_voice_t *v, const t7_sds_t *P, uint32_t inst, int acc)
     v->wave = T7W_SINE;
     v->nmode = P->mode;
     v->fmr = P->skr;
-    f16 = (uint32_t)(((uint64_t)P->tone * pow2_q16((int32_t)t7.tune[inst] * 16)));   /* Hz, Q16 */
+    f16 = t7_hz16(P->tone, inst);
     v->binc = (uint32_t)(((uint64_t)f16 * 97392u) >> 16);
     ab = bend < 0 ? -bend : bend;
     v->bup = (uint8_t)(bend < 0);
@@ -854,11 +872,11 @@ static void t7_hit(uint32_t inst, int acc)
     uint32_t zi = (uint32_t)t7.src_kit[inst] * T7_INST + t7.src_snd[inst];   /* the key's sound */
     const smp_zone_t *z;
     t7_voice_t *v = &t7.v[T7_GROUP[inst]];
-    int32_t g = (int32_t)t7.level[inst] * (acc ? 1092 : 750);    /* level 30: ~1.0 accented, ~0.69 plain (Q15) */
+    int32_t g = (int32_t)t7.level[inst] * (acc ? 546 : 375);     /* level 60: ~1.0 accented, ~0.69 plain (Q15) */
     if (t7.src_kit[inst] >= TR7_NKIT) {                          /* a synth kit's sound */
         v->inst = (int8_t)inst;
         v->gain = g;
-        v->lpa = t7_lpa30(t7.cut[inst]);
+        v->lpa = t7_lpa30(t7.cut[inst] * 30u / 100u);
         v->lp = 0;
         v->rev = 0;
         if ((t7.src_kit[inst] - TR7_NKIT) % T7_NSYN == T7_SDS_KIT)   /* the SDS kit: an SDS-800 channel */
@@ -878,12 +896,12 @@ static void t7_hit(uint32_t inst, int acc)
     v->prev = v->cur = 0;
     v->inc = (uint32_t)(((uint64_t)z->rate * pow2_q16((int32_t)t7.tune[inst] * 16)) >> 16);
     v->gain = g;
-    v->end = z->n * ((uint32_t)(t7.decay[inst] > 30u ? 30u : t7.decay[inst]) + 1u) / 31u;        /* DECAY: the length kept */
+    v->end = z->n * ((uint32_t)(t7.decay[inst] > 60u ? 30u : t7.decay[inst] / 2u) + 1u) / 31u;        /* DECAY: the length kept */
     if (v->end < 64u)
         v->end = 64u;
-    v->fstart = t7.decay[inst] >= 30u ? v->end : v->end - v->end / 3u;   /* the last third fades */
+    v->fstart = t7.decay[inst] >= 60u ? v->end : v->end - v->end / 3u;   /* the last third fades */
     v->fk = v->end > v->fstart ? (1u << 24) / (v->end - v->fstart) : 0;
-    v->lpa = t7_lpa30(t7.cut[inst]);
+    v->lpa = t7_lpa30(t7.cut[inst] * 30u / 100u);
     v->lp = 0;
     v->rev = t7.vr < 0;
     v->blkn = -1;
@@ -1449,28 +1467,28 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
     } else if (t7.sel < T7_INST) {
         s = panel_enc(EN_K1);
         if (s) {
-            t7.level[t7.sel] = (uint8_t)clamp(t7.level[t7.sel] + s, 0, 50);
+            t7.level[t7.sel] = (uint8_t)clamp(t7.level[t7.sel] + s, 1, 100);
             t7.dirty = 1;
             if (!t7.playing)
                 t7.audition = (int8_t)t7.sel;
         }
         s = panel_enc(EN_K2);
         if (s) {
-            t7.tune[t7.sel] = (int8_t)clamp(t7.tune[t7.sel] + s, -24, 24);
+            t7.tune[t7.sel] = (int8_t)clamp(t7.tune[t7.sel] + s, -50, 50);
             t7.dirty = 1;
             if (!t7.playing)                       /* stopped only: the selected sound */
                 t7.audition = (int8_t)t7.sel;
         }
         s = panel_enc(EN_K3);
         if (s) {
-            t7.decay[t7.sel] = (uint8_t)clamp(t7.decay[t7.sel] + s, 0, 50);
+            t7.decay[t7.sel] = (uint8_t)clamp(t7.decay[t7.sel] + s, 1, 100);
             t7.dirty = 1;
             if (!t7.playing)                       /* stopped only: the selected sound */
                 t7.audition = (int8_t)t7.sel;
         }
         s = panel_enc(EN_K4);
         if (s) {
-            t7.cut[t7.sel] = (uint8_t)clamp(t7.cut[t7.sel] + s, 0, 30);
+            t7.cut[t7.sel] = (uint8_t)clamp(t7.cut[t7.sel] + s, 1, 100);
             t7.dirty = 1;
             if (!t7.playing)                       /* stopped only: the selected sound */
                 t7.audition = (int8_t)t7.sel;
@@ -1575,6 +1593,16 @@ static int t7_leds(void)
 #define T7_RP 13                       /* row pitch */
 #define T7_INFO_Y 152
 
+/* the Drummatic's text: MD_F3 at 1.5 x the scale asked (1: 1.5x, 2: 3x, 4: 6x) */
+static int32_t t7_tx(int32_t x, int32_t y, uint32_t sc, const char *s, uint16_t c)
+{
+    return md_texth(x, y, &MD_F3, sc * 3u, s, c);
+}
+static int32_t t7_tw(uint32_t sc, const char *s)
+{
+    return md_texth_w(&MD_F3, sc * 3u, s);
+}
+
 static void t7_dot(int32_t cx, int32_t cy, int solid, uint16_t ink)
 {
     if (solid) {
@@ -1590,7 +1618,7 @@ static void t7_box(int32_t x, int32_t y, int32_t w, int32_t h, const char *title
 {
     cv_frame(x, y, w, h, ink);
     if (title)
-        md_text(x + 3, y + 3, &MD_F3, 1, title, ink);
+        t7_tx(x + 3, y + 3, 1, title, ink);
 }
 
 /* RGB565: a towards b, a's share w / 15 */
@@ -1618,13 +1646,13 @@ static const int8_t T7_ARC[16][2] = {{-9, 9}, {-12, 6}, {-13, 2}, {-13, -2}, {-1
                                      {9, 9}};
 static void t7_knob(int32_t x, int32_t y, const char *label, uint32_t v, const char *val, uint16_t ink, uint16_t bg)
 {
-    int32_t cx = x + 28, cy = y + 28, sc = 4;
-    while (sc > 1 && md_text_w(&MD_F3, sc, val) > 54)
+    int32_t cx = x + 28, cy = y + 28, sc = 3;
+    while (sc > 1 && t7_tw(sc, val) > 54)
         sc--;
     uint32_t k;
     (void)bg;
     cv_frame(x, y, 56, 74, ink);
-    md_text(cx - md_text_w(&MD_F3, 1, label) / 2, y + 4, &MD_F3, 1, label, ink);
+    t7_tx(cx - t7_tw(1, label) / 2, y + 4, 1, label, ink);
     cv_ring(cx, cy, 7, ink);
     for (k = 0; k < 16u; k++) {
         int32_t px = cx + T7_ARC[k][0], py = cy + T7_ARC[k][1];
@@ -1634,18 +1662,18 @@ static void t7_knob(int32_t x, int32_t y, const char *label, uint32_t v, const c
             cv_rect(px, py, 1, 1, ink);
     }
     cv_rect(cx + T7_ARC[v & 15u][0] / 2 - 1, cy + T7_ARC[v & 15u][1] / 2 - 1, 3, 3, ink);   /* the pointer */
-    md_text(cx - md_text_w(&MD_F3, sc, val) / 2, y + 50, &MD_F3, sc, val, ink);   /* the value, big */
+    t7_tx(cx - t7_tw(sc, val) / 2, y + 50, sc, val, ink);   /* the value, big */
 }
 
 static void t7_chip(int32_t *x, int32_t y, const char *t, int on, uint16_t ink, uint16_t bg)
 {
-    int32_t w = md_text_w(&MD_F3, 1, t) + 5;
+    int32_t w = t7_tw(1, t) + 5;
     if (on) {
-        cv_rect(*x, y, w, 9, ink);
-        md_text(*x + 3, y + 2, &MD_F3, 1, t, bg);
+        cv_rect(*x, y, w, 10, ink);
+        t7_tx(*x + 3, y + 2, 1, t, bg);
     } else {
-        cv_frame(*x, y, w, 9, ink);
-        md_text(*x + 3, y + 2, &MD_F3, 1, t, ink);
+        cv_frame(*x, y, w, 10, ink);
+        t7_tx(*x + 3, y + 2, 1, t, ink);
     }
     *x += w + 3;
 }
@@ -1684,12 +1712,12 @@ static void t7_fx_scene(char *b, uint16_t ink, uint16_t bg)
         int32_t x0 = x;
         t7_chip(&x, y, T7_FX_NAME[j], on[j], ink, bg);
         if ((uint32_t)j == e)
-            cv_rect(x0, y + 10, x - x0 - 3, 2, ink);
+            cv_rect(x0, y + 11, x - x0 - 3, 2, ink);
     }
     if (t7.msg_t) {
-        int32_t w = md_text_w(&MD_F3, 2, t7.msg) + 10;
-        cv_rect(120 - w / 2, T7_INFO_Y + 50, w, 14, ink);
-        md_text(120 - w / 2 + 5, T7_INFO_Y + 52, &MD_F3, 2, t7.msg, bg);
+        int32_t w = t7_tw(2, t7.msg) + 10;
+        cv_rect(120 - w / 2, T7_INFO_Y + 48, w, 19, ink);
+        t7_tx(120 - w / 2 + 5, T7_INFO_Y + 50, 2, t7.msg, bg);
     }
 }
 
@@ -1703,15 +1731,17 @@ static void t7_scene(int sel_mode)
     cv_rect(0, 0, 240, 13, top);                      /* the STEP header strip: the kit colour */
     cv_frame(0, 0, 240, 14, ink);                     /* a dark outline (white shows on cream) */
     /* the step header */
-    md_text(2, 4, &MD_F3, 1, "STEP", ink);
-    for (i = 0; i < 16u; i++) {
+    t7_tx(3, 3, 1, "STEP", ink);
+    for (i = 0; i < 16u; i++) {                        /* 1 5 9 13 numbered (1.5x: no room for all 16), a tick */
         int32_t cx = T7_GX + (int32_t)i * T7_GP + T7_GP / 2;
         fmt_int(b, (int32_t)i + 1);
         if (play && i == t7.step) {
-            cv_rect(cx - 5, 2, 11, 9, ink);
-            md_text(cx - md_text_w(&MD_F3, 1, b) / 2, 4, &MD_F3, 1, b, top);
+            cv_rect(cx - 6, 1, 13, 11, ink);
+            t7_tx(cx - t7_tw(1, b) / 2, 3, 1, b, top);
+        } else if (!(i & 3u)) {
+            t7_tx(cx - t7_tw(1, b) / 2, 3, 1, b, ink);
         } else {
-            md_text(cx - md_text_w(&MD_F3, 1, b) / 2, 4, &MD_F3, 1, b, ink);
+            cv_rect(cx, 5, 1, 3, ink);
         }
     }
     cv_rect(0, 13, 240, 1, ink);
@@ -1731,10 +1761,10 @@ static void t7_scene(int sel_mode)
                 cv_frame(1, y0 + 1, w - 2, h - 2, ink);
             }
             {                                          /* the name's ink: the row's VOL (15 ink .. 0 gone) */
-                uint32_t lv = a < (int)T7_INST ? t7.level[a] : 30u;
+                uint32_t lv = a < (int)T7_INST ? t7.level[a] : 60u;
                 if (bb >= 0 && t7.level[bb] > lv)
                     lv = t7.level[bb];
-                md_text(3, cy - 2, &MD_F3, 1, T7_ROW_NAME[r], t7_mix565(ink, ca, (lv > 30u ? 30u : lv) / 2u));
+                t7_tx(3, cy - 3, 1, T7_ROW_NAME[r], t7_mix565(ink, ca, (lv > 60u ? 60u : lv) / 4u));
             }
         }
         cv_hdot(T7_GX, 239, cy, ink);
@@ -1770,30 +1800,29 @@ static void t7_scene(int sel_mode)
             str_cpy(b, "KEY ", sizeof b);
             fmt_int(b + 4, (int32_t)t7.sel + 1);
             str_cpy(b + str_len(b), ": ", 4);
-            md_text(4, T7_INFO_Y - 7, &MD_F3, 1, b, ink);
-            md_text(4 + md_text_w(&MD_F3, 1, b), T7_INFO_Y - 7, &MD_F3, 1, t7_snd_name(t7.sel), ink);
-            md_text(236 - md_text_w(&MD_F3, 1, "ALGO SOUND  PRESET KIT"), T7_INFO_Y - 7, &MD_F3, 1,
-                    "ALGO SOUND  PRESET KIT", ink);
+            t7_tx(4, T7_INFO_Y - 3, 1, b, ink);
+            t7_tx(4 + t7_tw(1, b), T7_INFO_Y - 3, 1, t7_snd_name(t7.sel), ink);
+            t7_tx(236 - t7_tw(1, "ALGO / PRESET"), T7_INFO_Y - 3, 1, "ALGO / PRESET", ink);
         } else {
-            md_text(4, T7_INFO_Y - 7, &MD_F3, 1, sel_mode == 2 ? "PICK: HOLD + KEY" : "SEL + KEY: INSTRUMENT", ink);
+            t7_tx(4, T7_INFO_Y - 3, 1, sel_mode == 2 ? "PICK: HOLD + KEY" : "SEL + KEY: INSTRUMENT", ink);
         }
         for (i = 0; i < 16u; i++) {
-            int32_t x = 2 + (int32_t)(i & 7u) * 30, y = T7_INFO_Y + 4 + (int32_t)(i >> 3) * 42;
+            int32_t x = 2 + (int32_t)(i & 7u) * 30, y = T7_INFO_Y + 6 + (int32_t)(i >> 3) * 41;
             uint16_t c = i < T7_INST ? T7_LAY_TAG(t7_lay(t7.src_kit[i])) : bg;
-            cv_rect(x, y, 27, 38, c);
-            cv_frame(x, y, 27, 38, ink);
+            cv_rect(x, y, 27, 37, c);
+            cv_frame(x, y, 27, 37, ink);
             if (i == t7.sel) {                         /* the one picked: a thick frame */
-                cv_frame(x + 1, y + 1, 25, 36, ink);
-                cv_frame(x + 2, y + 2, 23, 34, ink);
+                cv_frame(x + 1, y + 1, 25, 35, ink);
+                cv_frame(x + 2, y + 2, 23, 33, ink);
             }
             fmt_int(b, (int32_t)i + 1);
-            md_text(x + 4, y + 4, &MD_F3, 1, b, ink);
-            md_text(x + 2, y + 22, &MD_F3, md_text_w(&MD_F3, 2, t7_snd_code(i)) <= 24 ? 2 : 1, t7_snd_code(i), ink);
+            t7_tx(x + 4, y + 4, 1, b, ink);
+            t7_tx(x + 2, y + 18, t7_tw(2, t7_snd_code(i)) <= 24 ? 2 : 1, t7_snd_code(i), ink);
         }
         return;
     }
     if (t7.kitpage) {                                  /* LFO: the kits, key n / KNOB 1 */
-        md_text(4, T7_INFO_Y, &MD_F3, 1, t7.storing ? "SAVE THE SOUNDS TO: KEY 5-8" : "KIT: KEY 1-8, KNOB 1, ALGO   SAVE: STORE", ink);
+        t7_tx(4, T7_INFO_Y, 1, t7.storing ? "SAVE TO: KEY 5-8" : "KIT: KEY 1-8   SAVE: STORE", ink);
         for (i = 0; i < T7_NLIST && i < 8u; i++) {     /* sound kits left, user kits right */
             int32_t x = 2 + (int32_t)(i / 4u) * 119, y = T7_INFO_Y + 10 + (int32_t)(i % 4u) * 19, w = 117;
             int used = i < T7_NKITS || t7.ukit[i - T7_NKITS].used;
@@ -1804,10 +1833,10 @@ static void t7_scene(int sel_mode)
             if (i == t7.kit || (t7.storing && i >= T7_NKITS)) {   /* the one picked / where SAVE can go */
                 cv_frame(x + 1, y + 1, w - 2, 15, ink);
                 if (i == t7.kit)
-                    md_text(x + w - 14, y + 3, &MD_F3, 2, "<", ink);
+                    t7_tx(x + w - 16, y + 1, 2, "<", ink);
             }
-            md_text(x + 4, y + 6, &MD_F3, 1, b, ink);
-            md_text(x + 16, y + 6, &MD_F3, 1, t7_kit_name(i), ink);
+            t7_tx(x + 4, y + 5, 1, b, ink);
+            t7_tx(x + 18, y + 5, 1, t7_kit_name(i), ink);
         }
         return;
     }
@@ -1818,7 +1847,7 @@ static void t7_scene(int sel_mode)
         const char *sd2[3] = {"", "CLICK", "SENS"};
         int32_t j, sd = t7.sel < T7_INST && t7_is_sds(t7.sel);
         if (t7.sel >= T7_INST) {
-            md_text(4, T7_INFO_Y + 20, &MD_F3, 2, "SYNTH: PICK A SOUND", ink);
+            t7_tx(4, T7_INFO_Y + 20, 2, "SYNTH: PICK A SOUND", ink);
             return;
         }
         if (t7.synpage == 2u && !sd)
@@ -1830,8 +1859,8 @@ static void t7_scene(int sel_mode)
             t7_knob(2 + j * 59, T7_INFO_Y - 2, t7.synpage == 2u ? sd2[j] : sd ? SD1[j] : SN[j], v / 2u, b, ink, bg);
         }
         str_cpy(b, sd ? (t7.synpage == 2u ? "SDS 2/2 " : "SDS 1/2 ") : t7.src_kit[t7.sel] >= TR7_NKIT ? "SYNTH " : "SAMPLE: NO SYNTH ", sizeof b);
-        md_text(4, T7_INFO_Y + 77, &MD_F3, 1, b, ink);
-        md_text(4 + md_text_w(&MD_F3, 1, b), T7_INFO_Y + 77, &MD_F3, 1, t7_snd_name(t7.sel), ink);
+        t7_tx(4, T7_INFO_Y + 77, 1, b, ink);
+        t7_tx(4 + t7_tw(1, b), T7_INFO_Y + 77, 1, t7_snd_name(t7.sel), ink);
         return;
     }
     if (t7.fxpage) {                                   /* FX: four knobs, what is on */
@@ -1841,28 +1870,30 @@ static void t7_scene(int sel_mode)
     /* TEMPO, TRACK, MODE: the 727's LCD boxes */
     t7_box(2, T7_INFO_Y, 74, 86, "TEMPO", ink);
     fmt_int(b, t7.bpm);
-    md_text(39 - md_text_w(&MD_F3, 4, b) / 2, T7_INFO_Y + 30, &MD_F3, 4, b, ink);
-    t7_box(80, T7_INFO_Y, 158, 40, "TRACK", ink);
-    md_text(236 - md_text_w(&MD_F3, 1, t7_kit_name(t7.kit)), T7_INFO_Y + 3, &MD_F3, 1, t7_kit_name(t7.kit), ink);
-    md_text(86, T7_INFO_Y + 11, &MD_F3, 2, t7_snd_name(t7.sel), ink);
-    t7_box(80, T7_INFO_Y + 44, 158, 42, "MODE", ink);
-    str_cpy(b, t7.playing ? "PATTERN PLAY" : "PATTERN STOP", sizeof b);
-    md_text(110, T7_INFO_Y + 47, &MD_F3, 1, b, ink);
+    {
+        uint32_t ts = t7_tw(4, b) <= 70 ? 4u : 3u;
+        t7_tx(39 - t7_tw(ts, b) / 2, T7_INFO_Y + 32, ts, b, ink);
+    }
+    t7_box(80, T7_INFO_Y, 158, 44, "TRACK", ink);
+    t7_tx(235 - t7_tw(1, t7_kit_name(t7.kit)), T7_INFO_Y + 3, 1, t7_kit_name(t7.kit), ink);
+    t7_tx(84, T7_INFO_Y + 12, t7_tw(2, t7_snd_name(t7.sel)) <= 150 ? 2u : 1u, t7_snd_name(t7.sel), ink);
+    t7_box(80, T7_INFO_Y + 48, 158, 38, "MODE", ink);
+    t7_tx(112, T7_INFO_Y + 51, 1, t7.playing ? "PLAY" : "STOP", ink);
     str_cpy(b, "SHUF ", sizeof b);
     fmt_int(b + 5, t7.shuffle);
-    md_text(204, T7_INFO_Y + 47, &MD_F3, 1, b, ink);
+    t7_tx(235 - t7_tw(1, b), T7_INFO_Y + 51, 1, b, ink);
     t7_pat_name(b, t7.next_pat);
     if (t7_unsaved())
         str_cpy(b + str_len(b), "*", 4);               /* unsaved edits */
-    md_text(86, T7_INFO_Y + 60, &MD_F3, 2, b, ink);
+    t7_tx(84, T7_INFO_Y + 61, 2, b, ink);
     if (!memcmp(t7.steps[t7.next_pat], T7_FACTORY[t7.bank * T7_NPAT + t7.next_pat], sizeof t7.steps[0]))
-        md_text(124, T7_INFO_Y + 63, &MD_F3, 1, T7_PAT_NAME[t7.bank * T7_NPAT + t7.next_pat], ink);   /* the factory pattern's name */
+        t7_tx(136, T7_INFO_Y + 62, 1, T7_PAT_NAME[t7.bank * T7_NPAT + t7.next_pat], ink);   /* the factory pattern's name */
     else
-        md_text(124, T7_INFO_Y + 63, &MD_F3, 1, "USER", ink);
+        t7_tx(136, T7_INFO_Y + 62, 1, "USER", ink);
     if (t7.playing && t7.pat != t7.next_pat) {         /* queued: the one playing */
         t7_pat_name(b, t7.pat);
         str_cpy(b + str_len(b), " PLAYING", 12);
-        md_text(124, T7_INFO_Y + 73, &MD_F3, 1, b, ink);
+        t7_tx(136, T7_INFO_Y + 72, 1, b, ink);
     }
     if (t7.sel < T7_INST) {                            /* the four knobs: VOL PIT DEC CUT */
         static const char *const KN[4] = {"VOL", "PIT", "DEC", "CUT"};
@@ -1873,14 +1904,13 @@ static void t7_scene(int sel_mode)
         kv[3] = t7.cut[t7.sel];
         for (j = 0; j < 4; j++) {
             fmt_int(b, kv[j]);
-            md_text(84 + j * 38, T7_INFO_Y + 28, &MD_F3, 1, KN[j], ink);
-            md_text(97 + j * 38, T7_INFO_Y + 25, &MD_F3, 2, b, ink);
+            t7_tx(t7_tx(84 + j * 38, T7_INFO_Y + 33, 1, KN[j], ink) + 2, T7_INFO_Y + 33, 1, b, ink);
         }
     }
     if (t7.msg_t) {                                    /* a message over the MODE box */
-        int32_t w = md_text_w(&MD_F3, 2, t7.msg) + 10;
-        cv_rect(120 - w / 2, T7_INFO_Y + 72, w, 14, ink);
-        md_text(120 - w / 2 + 5, T7_INFO_Y + 74, &MD_F3, 2, t7.msg, bg);
+        int32_t w = t7_tw(2, t7.msg) + 10;
+        cv_rect(120 - w / 2, T7_INFO_Y + 66, w, 19, ink);
+        t7_tx(120 - w / 2 + 5, T7_INFO_Y + 68, 2, t7.msg, bg);
     }
 }
 
@@ -1897,9 +1927,9 @@ static void t7_bank_box(void)
     cv_frame(30, 60, 180, 120, ink);
     cv_frame(31, 61, 178, 118, ink);
     cv_frame(32, 62, 176, 116, ink);
-    md_text(120 - md_text_w(&MD_F3, 2, "BANK") / 2, 70, &MD_F3, 2, "BANK", ink);
-    md_text(120 - md_text_w(&MD_F3, 8, l) / 2, 92, &MD_F3, 8, l, ink);
-    md_text(120 - md_text_w(&MD_F3, 2, K[b]) / 2, 160, &MD_F3, 2, K[b], ink);
+    t7_tx(120 - t7_tw(2, "BANK") / 2, 70, 2, "BANK", ink);
+    t7_tx(120 - t7_tw(8, l) / 2, 92, 8, l, ink);
+    t7_tx(120 - t7_tw(2, K[b]) / 2, 158, 2, K[b], ink);
 }
 
 /* the screen, once a frame: 1 = the 727 drew it (Hortator's ui_draw returns) */
