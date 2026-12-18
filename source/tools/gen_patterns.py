@@ -294,6 +294,9 @@ def main(out):
     rows, names, nres = [], [], 0
     for kit, bank, codes in banks:
         r, n, res = rows_of(bank, codes)
+        # the accent steps also kick: ACC (track 16) copied onto track 1, added to its own hits (not where track 2,
+        # its shared voice, already plays)
+        r = [[row[0] | (row[15] & ~row[1])] + list(row[1:]) for row in r]
         rows += r
         names += n
         nres += len(res)
