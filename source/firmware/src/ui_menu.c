@@ -280,8 +280,8 @@ static void menu_close(void)
 }
 
 /* the logo's gradient: the rows y0 .. y0+h-1 (screen), pixels in the key colour k recoloured chrome at the top
- * through yellow and orange to red at the bottom */
-static void boot_grad(int32_t y0, int32_t h, uint16_t k)
+ * through yellow and orange to red at the bottom; sx: a shine (a white diagonal streak) at screen x sx (-999: none) */
+static void boot_grad(int32_t y0, int32_t h, uint16_t k, int32_t sx)
 {
     /* chrome on top (bright, a grey dip, a white horizon), then yellow, orange, red */
     static const uint8_t S[7][3] = {{0xF4, 0xF6, 0xF8}, {0x8A, 0x90, 0x98}, {0xC8, 0xCC, 0xD2}, {0xFF, 0xFF, 0xFF},
@@ -301,9 +301,15 @@ static void boot_grad(int32_t y0, int32_t h, uint16_t k)
         for (j = 0; j < 3u; j++)
             c[j] = (uint32_t)((S[i][j] * (256 - t) + S[i + 1][j] * t) >> 8);
         sc = swap16(RGB(c[0], c[1], c[2]));
-        for (x = 0; x < (int32_t)cv_w; x++)
-            if (cv_px[(uint32_t)cy * cv_w + (uint32_t)x] == sk)
-                cv_px[(uint32_t)cy * cv_w + (uint32_t)x] = sc;
+        {
+            uint16_t s1 = swap16(RGB((c[0] + 255u) / 2u, (c[1] + 255u) / 2u, (c[2] + 255u) / 2u)), s2 = 0xFFFFu;
+            int32_t d0 = sx - (h - y) / 2;                 /* the streak leans right */
+            for (x = 0; x < (int32_t)cv_w; x++)
+                if (cv_px[(uint32_t)cy * cv_w + (uint32_t)x] == sk) {
+                    int32_t d = x - d0;
+                    cv_px[(uint32_t)cy * cv_w + (uint32_t)x] = d < 0 || d >= 14 ? sc : d < 3 || d >= 11 ? s1 : s2;
+                }
+        }
     }
 }
 
@@ -338,7 +344,8 @@ static void draw_boot_frame(uint32_t f)
         md_text(x, ty - 5 * sc / 2, &MD_F3, sc, ch, RGB(0xF8, 0x00, 0xF8));   /* key colour: the gradient */
         x += md_text_w(&MD_F3, sc, ch) + sc;
     }
-    boot_grad(ty - 5 * sc / 2, (int32_t)MD_F3.h * sc, RGB(0xF8, 0x00, 0xF8));
+    boot_grad(ty - 5 * sc / 2, (int32_t)MD_F3.h * sc, RGB(0xF8, 0x00, 0xF8),
+              f >= 10u ? -40 + (int32_t)((f - 10u) % 40u) * 12 : -999);   /* the shine: across every 2 s */
     if (w < 240) {                                     /* the wipe: black outside the opening */
         cv_rect(0, wy, 120 - w / 2, 100, black);
         cv_rect(120 + w / 2, wy, 120 - w / 2, 100, black);
