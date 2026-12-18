@@ -296,7 +296,7 @@ static void draw_boot_title(void)
         cv_begin_at(240, 120, pass * 120u, cream);
         cv_oy = -(int32_t)(pass * 120u);             /* (drawn in screen rows) */
         for (k = 0; k < 4; k++)                        /* the four kits' colours: a strip on top */
-            cv_rect(k * 60, 0, 60, 8, kc[k]);
+            { cv_rect(k * 60, 0, 60, 8, kc[k]); cv_frame(k * 60, 0, 60, 8, ink); }
         cv_rect(0, 62, 240, 52, ink);                  /* the logo: a dark band, each letter a kit's colour */
         x = 120 - md_text_w(&MD_F3, sc, NAME) / 2;
         for (i = 0; NAME[i]; i++) {
@@ -311,7 +311,7 @@ static void draw_boot_title(void)
             cv_frame(bx, 156, 48, 48, ink);
         }
         for (k = 0; k < 4; k++)
-            cv_rect(k * 60, 232, 60, 8, kc[k]);
+            { cv_rect(k * 60, 232, 60, 8, kc[k]); cv_frame(k * 60, 232, 60, 8, ink); }
         cv_oy = 0;
         cv_blit(0, pass * 120u);
     }

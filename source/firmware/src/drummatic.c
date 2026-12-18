@@ -1503,7 +1503,8 @@ static void t7_scene(int sel_mode)
     uint32_t r, i;
     char b[24];
     int play = t7.playing && t7.pat == t7.next_pat;
-    cv_rect(0, 0, 240, 13, top);                      /* the STEP header strip: blue */
+    cv_rect(0, 0, 240, 13, top);                      /* the STEP header strip: the kit colour */
+    cv_frame(0, 0, 240, 14, ink);                     /* a dark outline (white shows on cream) */
     /* the step header */
     md_text(2, 4, &MD_F3, 1, "STEP", ink);
     for (i = 0; i < 16u; i++) {
@@ -1528,6 +1529,8 @@ static void t7_scene(int sel_mode)
             if (bb >= 0 && t7.sel == bb)               /* the row's second sound edited: its pack's colour */
                 ca = T7_LAY_TAG(t7_lay(t7.src_kit[bb]));
             cv_rect(0, cy - 5, w, 11, ca);              /* the whole square: one pack's colour */
+            if (ca != bg)                              /* a dark outline (white shows on cream) */
+                cv_frame(0, cy - 5, w, 11, ink);
             if (is_sel) {                              /* the row edited: a thick frame */
                 cv_frame(0, cy - 5, w, 11, ink);
                 cv_frame(1, cy - 4, w - 2, 9, ink);
