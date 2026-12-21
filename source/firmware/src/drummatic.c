@@ -126,6 +126,9 @@ typedef struct {
     uint8_t sds, bup;               /* an SDS-800 voice (t7_sds); its bend goes up */
     int32_t fe, fek, fp8, fsw8, bal, skin, ce;  /* SDS: filter sweep env (Q15) and its decay, filter Q8 codes, mix, click env */
     uint32_t cph, cinc, cinc0;      /* .. the click's oscillator */
+    int32_t ev, ec, est, eat;       /* ADSR (ENV page 3): the level Q30, per sample Q30 and its step, attack's step */
+    uint16_t egate;                 /* .. blocks to the release (one step) */
+    uint8_t eon, eph, ed, esl, er;  /* .. on, the phase (0 A, 1 D/S, 2 R), D code, S 0..30, R code (30: none) */
 } t7_voice_t;
 static int16_t t7_blk[9][TR7_SEEK_N] __attribute__((section(".pool")));   /* REVERSE: a voice's block, decoded forwards */
 
@@ -176,6 +179,8 @@ static struct {
     uint8_t syn[T7_INST][4];        /* each key's synth knobs, 0..30 (15: the kit's sound) */
     uint8_t syn2[T7_INST][4];       /* .. the second ENV page (the SDS voices: 3RD CLICK SENS) */
     uint8_t usyn2[T7_NUSR][T7_INST][4];   /* .. the user kits' */
+    uint8_t adsr[T7_INST][4];       /* ENV page 3: A D S R, 0..30 (0 15 30 30: the sound as is) */
+    uint8_t uadsr[T7_NUSR][T7_INST][4];   /* .. the user kits' */
     t7_ukit_t ukit[T7_NUSR];        /* the user kits */
     uint8_t storing;                /* the kit screen's SAVE: the next key 5..8 stores the sounds there */
     uint8_t kit;                    /* the sample kit (gen_samples.py TR7_KITS): the layout, names, colour */
@@ -265,7 +270,10 @@ typedef struct {
     uint8_t usyn2[T7_NUSR][T7_INST][4];            /* .. the user kits' */
     uint8_t mvol, mdec, mcut;                      /* version 11: the master knobs */
     int8_t mpit;
+    uint8_t adsr[T7_INST][4];                      /* version 12: ADSR */
+    uint8_t uadsr[T7_NUSR][T7_INST][4];
 } t7_store_t;
+#define T7_STORE_V11 ((int)((char *)&t7_st.adsr[0][0] - (char *)&t7_st))
 #define T7_STORE_V10 ((int)((char *)&t7_st.mvol - (char *)&t7_st))
 #define T7_STORE_V7 ((int)((char *)&t7_st.syn2[0][0] - (char *)&t7_st))
 #define T7_STORE_V5 ((int)((char *)&t7_st.ukit[0] - (char *)&t7_st))
@@ -284,7 +292,7 @@ static void t7_pack(t7_store_t *d)
 {
     memset(d, 0, (uint32_t)((char *)d->steps - (char *)d));   /* (steps: bank A's, kept while another bank is in RAM) */
     d->magic = T7_MAGIC;
-    d->version = 11;                                 /* 2: factory patterns; 3: sounds; 4: synth; 5: knobs 0..30; 6: user kits; 7: banks; 8: SDS knobs; 9: SDS kit 1; 10: knobs 1..100; 11: master knobs */
+    d->version = 12;                                 /* 2: factory patterns; 3: sounds; 4: synth; 5: knobs 0..30; 6: user kits; 7: banks; 8: SDS knobs; 9: SDS kit 1; 10: knobs 1..100; 11: master knobs; 12: ADSR */
     d->bpm = (uint16_t)t7.bpm;
     d->shuffle = t7.shuffle;
     d->pat = t7.next_pat;
@@ -306,6 +314,8 @@ static void t7_pack(t7_store_t *d)
     d->mdec = t7.mdec;
     d->mcut = t7.mcut;
     d->mpit = t7.mpit;
+    memcpy(d->adsr, t7.adsr, sizeof d->adsr);
+    memcpy(d->uadsr, t7.uadsr, sizeof d->uadsr);
 }
 
 /* a key's sound is an SDS-800 voice (the SDS kit's) */
@@ -334,6 +344,7 @@ static void t7_set_kit(uint32_t k)
         memcpy(t7.tune, u->tune, sizeof t7.tune);
         memcpy(t7.syn, u->syn, sizeof t7.syn);
         memcpy(t7.syn2, t7.usyn2[k - T7_NKITS], sizeof t7.syn2);
+        memcpy(t7.adsr, t7.uadsr[k - T7_NKITS], sizeof t7.adsr);
         return;
     }
     t7.kit = (uint8_t)(k < T7_NKITS ? k : 0u);
@@ -375,6 +386,7 @@ static void t7_store_kit(uint32_t u)
     memcpy(d->tune, t7.tune, sizeof d->tune);
     memcpy(d->syn, t7.syn, sizeof d->syn);
     memcpy(t7.usyn2[u], t7.syn2, sizeof t7.usyn2[u]);
+    memcpy(t7.uadsr[u], t7.adsr, sizeof t7.uadsr[u]);
     d->used = 1;
     t7.kit = (uint8_t)(T7_NKITS + u);
     t7_save();
@@ -392,7 +404,7 @@ static int t7_load(void)                               /* 1: the bank came from 
 {
     uint32_t i;
     int n = flash_ok ? st_load(T7_OBJ, &t7_st, sizeof t7_st) : -1;
-    if ((n != (int)sizeof t7_st && n != T7_STORE_V10 && n != T7_STORE_V7 && n != T7_STORE_V5 && n != T7_STORE_V3 && n != T7_STORE_V2) || t7_st.magic != T7_MAGIC)
+    if ((n != (int)sizeof t7_st && n != T7_STORE_V11 && n != T7_STORE_V10 && n != T7_STORE_V7 && n != T7_STORE_V5 && n != T7_STORE_V3 && n != T7_STORE_V2) || t7_st.magic != T7_MAGIC)
         return 0;
     if (n == T7_STORE_V5 && t7_st.version > 5)
         t7_st.version = 5;
@@ -400,6 +412,14 @@ static int t7_load(void)                               /* 1: the bank came from 
         t7_st.version = 7;
     if (n == T7_STORE_V10 && t7_st.version > 10)
         t7_st.version = 10;
+    if (n == T7_STORE_V11 && t7_st.version > 11)
+        t7_st.version = 11;
+    if (t7_st.version >= 12) {                         /* ADSR */
+        for (i = 0; i < sizeof t7.adsr; i++)
+            ((uint8_t *)t7.adsr)[i] = (uint8_t)clamp(((const uint8_t *)t7_st.adsr)[i], 0, 30);
+        for (i = 0; i < sizeof t7.uadsr; i++)
+            ((uint8_t *)t7.uadsr)[i] = (uint8_t)clamp(((const uint8_t *)t7_st.uadsr)[i], 0, 30);
+    }
     if (t7_st.version >= 11) {                         /* the master knobs */
         t7.mvol = (uint8_t)clamp(t7_st.mvol, 1, 100);
         t7.mdec = (uint8_t)clamp(t7_st.mdec, 1, 100);
@@ -564,6 +584,8 @@ static void t7_set_bank(uint32_t nb)
 /* ------------------------------------------------------------------ the synth engine --- */
 /* one voice of a synth kit: a tone oscillator (pitch sweep, FM), a noise / metal path through a zero-delay
  * state-variable filter, exponential envelopes updated every 32 samples and ramped in between */
+static void t7_adsr_block(t7_voice_t *v);
+
 static void t7_syn_block(t7_voice_t *v, uint32_t av)
 {
     uint32_t k;
@@ -572,6 +594,7 @@ static void t7_syn_block(t7_voice_t *v, uint32_t av)
     v->ne = (int32_t)(((int64_t)v->ne * v->nk) >> 16);
     v->astep = ((v->ae >> 8) - v->ac) >> 5;
     v->nstep = ((v->ne >> 8) - v->nc) >> 5;
+    t7_adsr_block(v);
     v->pe = (v->pe * v->pk) >> 16;
     v->ie = (int32_t)(((int64_t)v->ie * v->ik) >> 16);
     v->fmi = (v->imax * v->ie) >> 15;
@@ -655,6 +678,57 @@ static int32_t t7_syn(t7_voice_t *v, uint32_t av)
         v->nc = 0;
     out = tone + x;
     return clamp(out, -32767, 32767);
+}
+
+/* ADSR (ENV page 3), on a synth voice's output, every 32 samples (0.73 ms): A a linear rise (0: none,
+ * else 2 ms * 1.32^A), D to S's level (the decay codes), S held for one step, then R to silence (30: none) */
+static void t7_adsr_block(t7_voice_t *v)
+{
+    if (!v->eon)
+        return;
+    if (v->eph == 0u) {                                /* A */
+        v->ev += v->eat;
+        if (v->ev >= (1 << 30)) {
+            v->ev = 1 << 30;
+            v->eph = 1;
+        }
+    } else {
+        int32_t sl = v->esl * ((1 << 30) / 30);
+        if (v->eph == 1u)                              /* D, then S */
+            v->ev = sl + (int32_t)(((int64_t)(v->ev - sl) * T7S_DK[v->ed]) >> 16);
+        else                                           /* R */
+            v->ev = (int32_t)(((int64_t)v->ev * T7S_DK[v->er]) >> 16);
+    }
+    if (v->egate && !--v->egate && v->er < 30u)
+        v->eph = 2;
+    v->est = (v->ev - v->ec) >> 5;
+    if (v->eph == 2u && v->ev < (1 << 16))
+        v->inst = -1;                                  /* released: done */
+}
+
+static void t7_adsr_hit(t7_voice_t *v, uint32_t inst)
+{
+    const uint8_t *a = t7.adsr[inst];
+    uint32_t n = 2756u, i;                             /* A: 2 ms (2.756 blocks, x 1000) */
+    v->eon = !(a[0] == 0u && a[2] == 30u && a[3] == 30u);   /* (as is: the sound alone) */
+    v->ed = a[1];
+    v->esl = a[2];
+    v->er = a[3];
+    v->egate = (uint16_t)(20672u / (uint32_t)clamp(t7.bpm, 40, 240));   /* one 16th, in blocks */
+    if (!v->egate)
+        v->egate = 1;
+    if (a[0]) {
+        for (i = 1; i < a[0]; i++)
+            n = n * 132u / 100u;
+        n /= 1000u;
+        v->eat = (1 << 30) / (int32_t)(n ? n : 1u);
+        v->eph = 0;
+        v->ev = v->ec = 0;
+    } else {
+        v->eph = 1;
+        v->ev = v->ec = 1 << 30;
+    }
+    v->est = 0;
 }
 
 /* a key's PIT and DEC with the master knobs on top */
@@ -748,6 +822,7 @@ static void t7_sds_block(t7_voice_t *v, uint32_t av)
     int32_t c8, i, fr, g, den;
     v->ae = (int32_t)(((int64_t)v->ae * v->ak) >> 16);
     v->astep = ((v->ae >> 8) - v->ac) >> 5;
+    t7_adsr_block(v);
     v->pe = (v->pe * v->pk) >> 16;                               /* BEND */
     inc = ((uint64_t)v->sinc * (uint32_t)v->pe) >> 15;
     inc = v->bup ? (inc < v->binc ? v->binc - inc : 0) : v->binc + inc;
@@ -908,6 +983,7 @@ static void t7_hit(uint32_t inst, int acc)
             t7_sds_hit(v, &T7_SDSV[t7.src_snd[inst] % T7_INST], inst, acc);
         else
             t7_syn_hit(v, &T7_SYN[(t7.src_kit[inst] - TR7_NKIT) % T7_NSYN][t7.src_snd[inst] % T7_INST], inst);
+        t7_adsr_hit(v, inst);
         return;
     }
     z = &SMP_ZONES[TR7_Z0 + zi];
@@ -1123,6 +1199,10 @@ static void t7_mix(int32_t *ml, int32_t *mr, int32_t *sd, int32_t *sr, uint32_t 
                 s = v->sds ? t7_sds(v, av) : t7_syn(v, av);
                 if (v->inst < 0)
                     continue;
+                if (v->eon) {                          /* ADSR */
+                    s = (int32_t)(((int64_t)s * (v->ec >> 14)) >> 16);
+                    v->ec += v->est;
+                }
                 goto t7_voice_out;
             }
             z = &SMP_ZONES[TR7_Z0 + (uint32_t)v->zi];
@@ -1455,7 +1535,7 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
         t7.dirty = 1;
     }
     if ((pressed >> panel.btn[B_ENV]) & 1u) {          /* ENV: the synth knobs of the selected sound (SDS: 2 pages) */
-        t7.synpage = (uint8_t)(t7.synpage == 1u && t7_is_sds(t7.sel) ? 2u : !t7.synpage);
+        t7.synpage = (uint8_t)(t7.synpage == 0u ? 1u : t7.synpage == 1u && t7_is_sds(t7.sel) ? 2u : t7.synpage < 3u ? 3u : 0u);   /* 3: ADSR */
         t7.fxpage = t7.kitpage = 0;
         t7.dirty = 1;
     }
@@ -1491,7 +1571,7 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
         d[3] = panel_enc(EN_K4);
         for (j = 0; j < 4; j++)
             if (d[j]) {
-                uint8_t *kv = t7.synpage == 2u ? &t7.syn2[t7.sel][j] : &t7.syn[t7.sel][j];
+                uint8_t *kv = t7.synpage == 3u ? &t7.adsr[t7.sel][j] : t7.synpage == 2u ? &t7.syn2[t7.sel][j] : &t7.syn[t7.sel][j];
                 if (t7.synpage == 2u && j == 3)
                     continue;                          /* (page 2: three controls) */
                 *kv = (uint8_t)clamp((int32_t)*kv + d[j], 0, 30);
@@ -1926,6 +2006,21 @@ static void t7_scene(int sel_mode)
         }
         if (t7.synpage == 2u && !sd)
             t7.synpage = 1;                            /* (another sound picked: one page) */
+        if (t7.synpage == 3u) {                        /* ADSR: A D S R, 0..30 */
+            static const char *const AD[4] = {"ATTACK", "DECAY", "SUSTAIN", "RELEASE"};
+            for (j = 0; j < 4; j++) {
+                uint32_t v = t7.adsr[t7.sel][j];
+                if (j == 3 && v >= 30u)
+                    str_cpy(b, "OFF", sizeof b);
+                else
+                    fmt_int(b, (int32_t)v);
+                t7_knob(2 + j * 59, T7_INFO_Y - 2, AD[j], v / 2u, b, ink, bg);
+            }
+            str_cpy(b, "ADSR ", sizeof b);
+            t7_tx(4, T7_INFO_Y + 77, 1, b, ink);
+            t7_tx(4 + t7_tw(1, b), T7_INFO_Y + 77, 1, t7_snd_name(t7.sel), ink);
+            return;
+        }
         sd2[0] = SD3[T7_SDSV[t7.src_snd[t7.sel] % T7_INST].type % 3u];
         for (j = 0; j < (t7.synpage == 2u ? 3 : 4); j++) {
             uint32_t v = t7.synpage == 2u ? t7.syn2[t7.sel][j] : t7.syn[t7.sel][j];
@@ -2063,6 +2158,10 @@ static void t7_init(void)
     memset(t7.syn, 15, sizeof t7.syn);                 /* the synth knobs: the kit's sound */
     memset(t7.syn2, 15, sizeof t7.syn2);
     memset(t7.usyn2, 15, sizeof t7.usyn2);
+    for (i = 0; i < T7_INST * (T7_NUSR + 1u); i++) {   /* ADSR: 0 15 30 30, the sound as is */
+        uint8_t *a = i < T7_INST ? t7.adsr[i] : t7.uadsr[(i - T7_INST) / T7_INST][(i - T7_INST) % T7_INST];
+        a[0] = 0; a[1] = 15; a[2] = 30; a[3] = 30;
+    }
     for (g = 0; g < FX_N * 4u; g++)                   /* the effects' knobs: their defaults */
         t7.fp[g / 4u][g % 4u] = T7_FXP[g / 4u][g % 4u].def;
     if (t7_load())
