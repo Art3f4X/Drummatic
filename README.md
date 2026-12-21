@@ -24,7 +24,7 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 
 ---
 
-**New here? Read the [step-by-step tutorial](TUTORIAL.md).**
+**New here? Read the [step-by-step tutorial](TUTORIAL.md) ([PDF](Drummatic-Tutorial.pdf)).**
 
 ## How to play: every control at a glance
 
