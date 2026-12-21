@@ -23,5 +23,8 @@ for f in glob.glob(str(out / "*.ppm")):
     os.remove(f)
 subprocess.check_call([str(exe.resolve())])
 for f in glob.glob(str(out / "*.ppm")):
-    Image.open(f).resize((480, 480), Image.NEAREST).save(f"docs/img/{Path(f).stem}.png", optimize=True)
+    im = Image.open(f)
+    if Path(f).stem == "boot":
+        im = im.crop((0, 94, 240, 146))                # the start screen: the band only, not the black around it
+    im.resize((im.width * 2, im.height * 2), Image.NEAREST).save(f"docs/img/{Path(f).stem}.png", optimize=True)
 print("docs/img: done")
