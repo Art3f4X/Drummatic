@@ -26,7 +26,7 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 
 ## How to play: every control at a glance
 
-![Drummatic controls on the FM-1](source/docs/controls.svg?v=10)
+![Drummatic controls on the FM-1](source/docs/controls.svg?v=11)
 
 **Key combos**
 
@@ -170,7 +170,20 @@ Four extra knobs for the selected sound, on top of VOL / PIT / DEC / CUT. They g
 |---|---|---|---|
 | **SNAP**: noise amount (the crack of a snare, the click of a kick) | **SWEEP**: how far the pitch drops (the "pew") | **FM**: brightness; on hats and cymbals the metal level | **COLOR**: the noise filter, darker ↔ brighter |
 
-Press **ENV** again to go back. The synth knobs are saved with SAVE and in user kits.
+Press **ENV** again for the **ADSR** page (below), once more to go back. The synth knobs are saved with SAVE and
+in user kits.
+
+### ADSR — the last **ENV** page
+
+An envelope over the selected sound (every kit, the SDS one too), 0–30 each. **0 / 15 / 30 / OFF** is the
+sound as it is.
+
+| KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 |
+|---|---|---|---|
+| **ATTACK**: fade in (0 = instant … 30 ≈ 8 s) | **DECAY**: how fast it falls to SUSTAIN | **SUSTAIN**: the level held (30 = full) | **RELEASE**: the fade after one step (OFF = no cut) |
+
+The gate is one step (a 16th at the tempo): the sound holds at SUSTAIN for one step, then RELEASE fades it.
+The envelope shapes the sound's own decay; it can shorten a sound but not make it ring longer (use DEC for that).
 
 ### The SDS kit
 
@@ -181,7 +194,7 @@ it and a **click** on top. Each drum has one control of its own: the bass drums 
 filter's **resonance** (a pitched whistle), the toms a **second skin** (odd harmonics: bell-like).
 
 On an SDS sound, VOL / PIT / DEC / CUT are level, tone pitch, decay and an extra low-pass, and **ENV** has two
-pages (press ENV again for the second, a third time to close):
+pages, then the ADSR page (press ENV again for the next, after ADSR it closes):
 
 | Page | KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 |
 |---|---|---|---|---|
