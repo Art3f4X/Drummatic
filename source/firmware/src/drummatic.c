@@ -2152,7 +2152,7 @@ static int t7_draw(void)
 
 static void t7_init(void)
 {
-    uint32_t g;
+    uint32_t g, i;
     for (g = 0; g < T7_NGRP; g++)
         t7.v[g].inst = -1;
     memset(t7.syn, 15, sizeof t7.syn);                 /* the synth knobs: the kit's sound */
