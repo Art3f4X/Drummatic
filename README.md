@@ -30,6 +30,7 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 
 The same guide as a PDF to print: **[Drummatic-Tutorial.pdf](Drummatic-Tutorial.pdf)**.
 
+<!-- tutorial:start (made from TUTORIAL.md by source/tools/sync_readme.py: edit TUTORIAL.md, not this) -->
 ## Contents
 
 - [Install](#install-2-minutes)
@@ -479,6 +480,7 @@ build has your sound.
 
 *Drummatic is built on Hortator (DEADACTIVE) / Felucca (Leo Kuroshita, Hügelton Instruments), GPL-3.0. Not
 affiliated with M-VAVE, Roland, Linn or Simmons.*
+<!-- tutorial:end -->
 
 ---
 
@@ -496,6 +498,7 @@ Where things live:
 | `source/firmware/src/drummatic.c` | the whole drum machine: sequencer, voices, screen, controls, saving |
 | `source/tools/gen_patterns.py` | the 64 factory patterns (`x...x...` strings) → `drummatic_patterns.h` |
 | `source/firmware/src/drummatic_synth.h` | the synth engine's tables and the 4 kits (60 sounds, one line each; the SDS voices in `T7_SDSV`) |
+| `TUTORIAL.md` | the manual above: edit it, then `python source/tools/sync_readme.py` copies it in here and remakes the PDF |
 
 ---
 
