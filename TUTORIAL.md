@@ -1,7 +1,7 @@
 # Drummatic — the tutorial
 
 **A synth drum machine for the M-VAVE FM-1.** This guide takes you from a fresh FM-1 to your own beats,
-your own sounds and your own kits. It starts easy and goes deeper as you go: read the first three chapters
+your own sounds and your own kits. It starts easy and goes deeper as you go: read the first two chapters
 and you can already make music.
 
 > Drummatic replaces the FM-1's own firmware. It is free, open source (GPL-3.0) and made by a fan, not by
@@ -12,20 +12,19 @@ and you can already make music.
 ## Contents
 
 1. [What is Drummatic?](#1-what-is-drummatic)
-2. [Install](#2-install)
-3. [Your first beat in 5 minutes](#3-your-first-beat-in-5-minutes)
-4. [The panel: what every control does](#4-the-panel-what-every-control-does)
-5. [The screen](#5-the-screen)
-6. [Patterns and banks](#6-patterns-and-banks)
-7. [Kits: choosing your sounds](#7-kits-choosing-your-sounds)
-8. [Shaping a sound](#8-shaping-a-sound)
-9. [ADSR and GATE: the variable-envelope sequencer](#9-adsr-and-gate-the-variable-envelope-sequencer)
-10. [Mix and match, and your own kits](#10-mix-and-match-and-your-own-kits)
-11. [Performance FX](#11-performance-fx)
-12. [Saving](#12-saving)
-13. [Recipes: things to try](#13-recipes-things-to-try)
-14. [Troubleshooting and FAQ](#14-troubleshooting-and-faq)
-15. [Quick reference card](#15-quick-reference-card)
+2. [Your first beat in 5 minutes](#2-your-first-beat-in-5-minutes)
+3. [The panel: what every control does](#3-the-panel-what-every-control-does)
+4. [The screen](#4-the-screen)
+5. [Patterns and banks](#5-patterns-and-banks)
+6. [Kits: choosing your sounds](#6-kits-choosing-your-sounds)
+7. [Shaping a sound](#7-shaping-a-sound)
+8. [ADSR and GATE: the variable-envelope sequencer](#8-adsr-and-gate-the-variable-envelope-sequencer)
+9. [Mix and match, and your own kits](#9-mix-and-match-and-your-own-kits)
+10. [Performance FX](#10-performance-fx)
+11. [Saving](#11-saving)
+12. [Recipes: things to try](#12-recipes-things-to-try)
+13. [Troubleshooting and FAQ](#13-troubleshooting-and-faq)
+14. [Quick reference card](#14-quick-reference-card)
 
 ---
 
@@ -42,37 +41,7 @@ Drummatic turns the FM-1 into an 80s-style rhythm computer:
 
 ---
 
-## 2. Install
-
-You need: the FM-1, a **USB data cable** (some cables only charge: if nothing happens, try another one) and a
-computer.
-
-### In the browser (Windows, Mac, Linux)
-
-1. Open **https://art3f4x.github.io/Drummatic/** in **Chrome, Edge or Brave**.
-2. Plug in the FM-1.
-3. Click **Install**. When the browser asks for MIDI access, allow it.
-4. Wait for **Done**. The FM-1 restarts and shows the DRUMMATIC start screen.
-
-*Brave:* if it says the browser can't install, click the icon left of the address bar and allow **MIDI
-devices**. *Safari* and *Firefox* can't install firmware.
-
-### Windows installer (no browser needed)
-
-Download **Drummatic-installer.exe** from the GitHub page, double-click it and click **Install**. If Windows
-warns about an unknown app: **More info → Run anyway**.
-
-### Updating
-
-Install again the same way. Your saved patterns, kits and settings stay.
-
-### Going back to the original firmware
-
-*(Fill in: how to reinstall M-VAVE's own firmware.)*
-
----
-
-## 3. Your first beat in 5 minutes
+## 2. Your first beat in 5 minutes
 
 Switch the FM-1 on. After the start screen you see the **step grid**: 16 rows of sounds, 16 columns of steps.
 
@@ -100,7 +69,7 @@ Switch the FM-1 on. After the start screen you see the **step grid**: 16 rows of
 
 ---
 
-## 4. The panel: what every control does
+## 3. The panel: what every control does
 
 ### The knobs
 
@@ -142,11 +111,11 @@ The 16 white keys are the 16 steps of the selected sound. Press one to switch th
 | **GLO** | reverb on/off |
 | **MONO** | solo the selected sound on/off |
 | **POLY** | delay on/off |
-| **top black key** (hold) | GATE recording (chapter 9) |
+| **top black key** (hold) | GATE recording (chapter 8) |
 
 ---
 
-## 5. The screen
+## 4. The screen
 
 **The grid (top)**
 
@@ -170,7 +139,7 @@ The 16 white keys are the 16 steps of the selected sound. Press one to switch th
 
 ---
 
-## 6. Patterns and banks
+## 5. Patterns and banks
 
 There are **4 banks of 64 patterns**: **A1–A64**, **B1–B64**, **C1–C64**, **D1–D64**.
 
@@ -191,7 +160,7 @@ There are **4 banks of 64 patterns**: **A1–A64**, **B1–B64**, **C1–C64**, 
 
 ---
 
-## 7. Kits: choosing your sounds
+## 6. Kits: choosing your sounds
 
 | Key | Kit | Colour | Sound |
 |---|---|---|---|
@@ -230,7 +199,7 @@ different on each kit.
 
 ---
 
-## 8. Shaping a sound
+## 7. Shaping a sound
 
 ### Level 1: the four sound knobs
 
@@ -277,7 +246,7 @@ Press **ENV** again to go to the next page; after the last page it closes.
 
 ---
 
-## 9. ADSR and GATE: the variable-envelope sequencer
+## 8. ADSR and GATE: the variable-envelope sequencer
 
 ### The ADSR page
 
@@ -314,7 +283,7 @@ Gates are saved with **SAVE**, per pattern.
 
 ---
 
-## 10. Mix and match, and your own kits
+## 9. Mix and match, and your own kits
 
 ### Any sound on any key
 
@@ -336,7 +305,7 @@ Load it any time with **SEL + key 5–8**, like any other kit.
 
 ---
 
-## 11. Performance FX
+## 10. Performance FX
 
 **Hold** OP1–OP6 for momentary effects; **press** PIT, GLO, MONO, POLY to switch effects on/off.
 
@@ -367,7 +336,7 @@ Press **FX** again to go back. FX settings are not saved.
 
 ---
 
-## 12. Saving
+## 11. Saving
 
 - **SAVE** stores everything: the bank's 64 patterns, gates, every sound setting, kits, ADSR and the mix knobs.
 - While playing, SAVE waits until you stop (flash writes would interrupt the sound).
@@ -377,7 +346,7 @@ Press **FX** again to go back. FX settings are not saved.
 
 ---
 
-## 13. Recipes: things to try
+## 12. Recipes: things to try
 
 - **Instant arrangement:** play pattern 1, then 2, then 1, then FILL (bank A: e.g. A1 → A2 → A1 → A3).
 - **Breakdown:** EDIT off, turn CUT down to ~30 and VOL up a bit; bring CUT back up on the drop.
@@ -392,10 +361,7 @@ Press **FX** again to go back. FX settings are not saved.
 
 ---
 
-## 14. Troubleshooting and FAQ
-
-**The installer doesn't find the FM-1.** Try another USB cable (many only charge), another USB port, close
-other music apps that may use the FM-1, and use Chrome, Edge or Brave.
+## 13. Troubleshooting and FAQ
 
 **No sound.** Turn MASTER up. Check the mix VOL (EDIT off, KNOB 1) and the voice's VOL (EDIT on). MONO may be
 soloing a quiet sound: press MONO.
@@ -419,7 +385,7 @@ build has your sound.
 
 ---
 
-## 15. Quick reference card
+## 14. Quick reference card
 
 | Do this | Result |
 |---|---|
