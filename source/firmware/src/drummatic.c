@@ -31,7 +31,7 @@
 #define T7_INST 15u
 #define T7_ACC 15u                  /* track 16: ACCENT */
 #define T7_NTRK 16u
-#define T7_NPAT 64u                 /* the patterns of a bank (4 banks: A LATIN, B DRUMS, C ANALOG, D FM) */
+#define T7_NPAT 64u                 /* the patterns of a bank (4 banks: A DRUMS, B LATIN, C ANALOG, D FM) */
 #define T7_NBANK 4u
 #define T7_NGRP 9u
 enum { FX_STUT, FX_VINYL, FX_TAPE, FX_CRUSH, FX_VERB, FX_SOLO, FX_DLY, FX_N };   /* the effects (FX page) */
@@ -174,6 +174,8 @@ static struct {
     /* FX (the black keys, the FX page) */
     uint8_t fxpage;                 /* FX: the knobs are the effects' */
     uint8_t kitpage;                /* LFO: the kit list (white keys 1.. / KNOB 1 pick) */
+    uint8_t gating, gate_now;       /* GATE: the top black key held; the next hit's gate (0: one step) */
+    uint32_t gate_crc;              /* .. the bank's gates as saved */
     uint8_t editon;                 /* EDIT: a latch (on: keys pick the voice, KNOB 1..4 edit it) */
     uint8_t synpage;                /* ENV: the knobs are the synth sound's SNAP SWEEP FM COLOR */
     uint8_t syn[T7_INST][4];        /* each key's synth knobs, 0..30 (15: the kit's sound) */
@@ -281,6 +283,13 @@ typedef struct {
 #define T7_STORE_V2 ((int)((char *)&t7_st.src_kit[0] - (char *)&t7_st))
 _Static_assert(sizeof(t7_store_t) <= ST_PAYLOAD_MAX, "the 727 bank fits one storage object");
 static t7_store_t t7_st;
+/* GATE (the top black key held + a white key, held): each step's gate, a nibble, 0 = one step (as before), 1..15 =
+ * quarter steps; the bank's in .pool, saved in two objects per bank (Hortator's lock / variation slots, unused here) */
+static uint8_t t7_gate[T7_NPAT][T7_INST][8] __attribute__((section(".pool")));
+static uint16_t t7_swap[T7_NPAT][T7_NTRK] __attribute__((section(".pool")));   /* (store 13: banks A B swapped) */
+static uint32_t t7_gk_t0[16] __attribute__((section(".pool")));                /* GATE: when each key went down */
+#define T7_GOBJ(b, h) (OBJ_LOCKS0 + (b) * 2u + (h))
+_Static_assert(sizeof t7_gate == 2u * 3840u && 3840u <= ST_PAYLOAD_MAX, "a bank's gates: two objects");
 #define T7_BOBJ(b) (OBJ_PROJECT0 + (b) - 1u)   /* banks B..D: Hortator's project slots A..C, their 64 patterns raw */
 
 static uint32_t t7_bank_crc(void)
@@ -288,11 +297,42 @@ static uint32_t t7_bank_crc(void)
     return st_crc32(t7.steps, sizeof t7.steps);
 }
 
+static void t7_gate_load(uint32_t b)                   /* the bank's gates (none saved: every step one step) */
+{
+    if (!flash_ok || st_load(T7_GOBJ(b, 0u), t7_gate[0], 3840u) != 3840 ||
+        st_load(T7_GOBJ(b, 1u), t7_gate[T7_NPAT / 2u], 3840u) != 3840)
+        memset(t7_gate, 0, sizeof t7_gate);
+    t7.gate_crc = st_crc32(t7_gate, sizeof t7_gate);
+}
+
+static int t7_gate_save(void)                          /* 0: saved (or nothing new) */
+{
+    uint32_t c = st_crc32(t7_gate, sizeof t7_gate);
+    if (c == t7.gate_crc)
+        return 0;
+    if (st_save(T7_GOBJ(t7.bank, 0u), t7_gate[0], 3840u) || st_save(T7_GOBJ(t7.bank, 1u), t7_gate[T7_NPAT / 2u], 3840u))
+        return 1;
+    t7.gate_crc = c;
+    return 0;
+}
+
+static uint32_t t7_gate_get(uint32_t pat, uint32_t inst, uint32_t step)
+{
+    return (t7_gate[pat][inst][step >> 1] >> ((step & 1u) * 4u)) & 15u;
+}
+
+static void t7_gate_set(uint32_t pat, uint32_t inst, uint32_t step, uint32_t g)
+{
+    uint8_t *b = &t7_gate[pat][inst][step >> 1];
+    uint32_t sh = (step & 1u) * 4u;
+    *b = (uint8_t)((*b & ~(15u << sh)) | ((g & 15u) << sh));
+}
+
 static void t7_pack(t7_store_t *d)
 {
     memset(d, 0, (uint32_t)((char *)d->steps - (char *)d));   /* (steps: bank A's, kept while another bank is in RAM) */
     d->magic = T7_MAGIC;
-    d->version = 12;                                 /* 2: factory patterns; 3: sounds; 4: synth; 5: knobs 0..30; 6: user kits; 7: banks; 8: SDS knobs; 9: SDS kit 1; 10: knobs 1..100; 11: master knobs; 12: ADSR */
+    d->version = 13;                                 /* 2: factory patterns; 3: sounds; 4: synth; 5: knobs 0..30; 6: user kits; 7: banks; 8: SDS knobs; 9: SDS kit 1; 10: knobs 1..100; 11: master knobs; 12: ADSR; 13: banks A B swapped, gates */
     d->bpm = (uint16_t)t7.bpm;
     d->shuffle = t7.shuffle;
     d->pat = t7.next_pat;
@@ -403,6 +443,7 @@ static uint32_t t7_crc(void)
 static int t7_load(void)                               /* 1: the bank came from flash */
 {
     uint32_t i;
+    int migr;
     int n = flash_ok ? st_load(T7_OBJ, &t7_st, sizeof t7_st) : -1;
     if ((n != (int)sizeof t7_st && n != T7_STORE_V11 && n != T7_STORE_V10 && n != T7_STORE_V7 && n != T7_STORE_V5 && n != T7_STORE_V3 && n != T7_STORE_V2) || t7_st.magic != T7_MAGIC)
         return 0;
@@ -511,13 +552,31 @@ static int t7_load(void)                               /* 1: the bank came from 
                 memcpy(t7.steps[pt], T7_FACTORY[pt], sizeof t7.steps[pt]);
         }
     }
-    memcpy(t7_st.steps, t7.steps, sizeof t7_st.steps);
+    migr = t7_st.version < 13;
+    {                 /* saved with A LATIN, B DRUMS: now A DRUMS, B LATIN (swapped) */
+        if (migr) {
+            if (!flash_ok || st_load(T7_BOBJ(1u), t7_swap, sizeof t7_swap) != (int)sizeof t7_swap)
+                memcpy(t7_swap, T7_FACTORY[0], sizeof t7_swap);   /* (B never saved: DRUMS' factory) */
+            if (flash_ok)
+                st_save(T7_BOBJ(1u), t7.steps, sizeof t7.steps);  /* the old A: now B */
+            memcpy(t7.steps, t7_swap, sizeof t7.steps);
+            if (t7_st.bank < 2u)
+                t7_st.bank ^= 1u;
+            t7_st.version = 13;
+        }
+        memcpy(t7_st.steps, t7.steps, sizeof t7_st.steps);
+    }
     if (t7_st.version >= 7 && t7_st.bank % T7_NBANK) {   /* another bank: its own object */
         t7.bank = (uint8_t)(t7_st.bank % T7_NBANK);
         if (st_load(T7_BOBJ(t7.bank), t7.steps, sizeof t7.steps) != (int)sizeof t7.steps)
             t7_factory();
     }
+    t7_gate_load(t7.bank);
     t7.bank_crc = t7_bank_crc();
+    if (migr && flash_ok) {                            /* the swap saved now: never swapped twice */
+        t7_pack(&t7_st);
+        st_save(T7_OBJ, &t7_st, sizeof t7_st);
+    }
     return 1;
 }
 
@@ -536,7 +595,8 @@ static void t7_save(void)
         return;
     }
     c = t7_crc();
-    if (st_save(T7_OBJ, &t7_st, sizeof t7_st) || (t7.bank && st_save(T7_BOBJ(t7.bank), t7.steps, sizeof t7.steps))) {
+    if (st_save(T7_OBJ, &t7_st, sizeof t7_st) || (t7.bank && st_save(T7_BOBJ(t7.bank), t7.steps, sizeof t7.steps)) ||
+        t7_gate_save()) {
         t7_say("SAVE ERROR");
         return;
     }
@@ -547,7 +607,8 @@ static void t7_save(void)
 
 static int t7_unsaved(void)
 {
-    return t7_crc() != t7.saved_crc || (t7.bank && t7_bank_crc() != t7.bank_crc);
+    return t7_crc() != t7.saved_crc || (t7.bank && t7_bank_crc() != t7.bank_crc) ||
+           st_crc32(t7_gate, sizeof t7_gate) != t7.gate_crc;
 }
 
 /* SEL + OCT: the next bank (its 64 patterns into RAM; unsaved edits: saved first, stopped) */
@@ -572,6 +633,7 @@ static void t7_set_bank(uint32_t nb)
         memcpy(t7.steps, t7_st.steps, sizeof t7.steps);
     else if (!flash_ok || st_load(T7_BOBJ(nb), t7.steps, sizeof t7.steps) != (int)sizeof t7.steps)
         t7_factory();
+    t7_gate_load(nb);
     t7.bank_crc = t7_bank_crc();
     t7.saved_crc = t7_crc();                           /* (the bank moved: the main store's mark as it was) */
     t7.bank_t = 60u;                                   /* the big bank box, over everything */
@@ -715,6 +777,10 @@ static void t7_adsr_hit(t7_voice_t *v, uint32_t inst)
     v->esl = a[2];
     v->er = a[3];
     v->egate = (uint16_t)(20672u / (uint32_t)clamp(t7.bpm, 40, 240));   /* one 16th, in blocks */
+    if (t7.gate_now == 255u)
+        v->egate = 0xFFFFu;                            /* GATE held live: until the key comes up */
+    else if (t7.gate_now)
+        v->egate = (uint16_t)(v->egate * t7.gate_now / 4u);   /* the step's gate, quarter steps */
     if (!v->egate)
         v->egate = 1;
     if (a[0]) {
@@ -1096,8 +1162,11 @@ static void t7_play_step(void)
     const uint16_t *p = t7.steps[t7.pat];
     int acc = (p[T7_ACC] >> s) & 1u;
     for (i = 0; i < T7_INST; i++)
-        if ((p[i] >> s) & 1u)
+        if ((p[i] >> s) & 1u) {
+            t7.gate_now = (uint8_t)t7_gate_get(t7.pat, i, s);   /* GATE: this step's (0: one step) */
             t7_hit(i, acc);
+        }
+    t7.gate_now = 0;
     t7.tick++;
 }
 
@@ -1147,7 +1216,9 @@ static void t7_mix(int32_t *ml, int32_t *mr, int32_t *sd, int32_t *sr, uint32_t 
     if (!t7.on || !t7.ready)
         return;
     if (t7.audition >= 0) {
+        t7.gate_now = t7.gating ? 255u : 0u;           /* GATE: a live hit holds until its key comes up */
         t7_hit((uint32_t)t7.audition, 0);
+        t7.gate_now = 0;
         t7.audition = -1;
     }
     uint32_t av, back;
@@ -1375,7 +1446,7 @@ static void t7_black(uint32_t notes)
             t7.dirty = 1;
         }
     }
-    t7.picking = (uint8_t)((held >> T7K_PICK) & 1u);   /* the top black key held: the sound picker */
+    t7.picking = 0;                                    /* (the top black key: GATE now, t7_input) */
     if ((notes >> T7K_PIT) & 1u) {
         t7.crush_on = !t7.crush_on;
         t7_say(t7.crush_on ? "CRUSH ON" : "CRUSH OFF");
@@ -1403,27 +1474,29 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
         return 0;
     if (!t7.ready)
         t7_init();
-    if ((fm1_in.notes >> T7K_PICK) & 1u) {             /* the top black key held: the sound picker only */
-        if (!t7.picking) {
-            t7.picking = 1;
+    if ((fm1_in.notes >> T7K_PICK) & 1u) {             /* the top black key held: GATE, the sequencer on screen */
+        uint32_t held = fm1_in.notes, sm = 15000u / (uint32_t)clamp(t7.bpm, 40, 240);   /* a step, ms */
+        if (!t7.gating) {
+            t7.gating = 1;
             t7.dirty = 1;
         }
-        for (k = 0; k < 16u; k++)                      /* a white key: the key to give a sound */
-            if ((notes >> STEP_KEY[k]) & 1u) {
-                t7.sel = (uint8_t)k;
-                if (k < T7_INST)
-                    t7.audition = (int8_t)k;
+        for (k = 0; k < 16u; k++) {
+            if ((notes >> STEP_KEY[k]) & 1u) {         /* down: the step on, the sound held */
+                t7_gk_t0[k] = fm1_ms | 1u;
+                if (t7.sel < T7_NTRK)
+                    t7.steps[t7.next_pat][t7.sel] |= (uint16_t)(1u << k);
+                if (t7.sel < T7_INST)
+                    t7.audition = (int8_t)t7.sel;
                 t7.dirty = 1;
-            }
-        if (t7.sel < T7_INST) {                        /* ALGORITHM the sound, PRESETS its kit */
-            int32_t da = panel_enc(EN_ALGO), dp = panel_enc(EN_PRESET);
-            uint32_t i = t7.sel;
-            if (da)
-                t7.src_snd[i] = (uint8_t)(((int32_t)t7.src_snd[i] + da % 15 + 15) % 15);
-            if (dp)
-                t7.src_kit[i] = (uint8_t)(((int32_t)t7.src_kit[i] + dp % (int32_t)T7_NKITS + (int32_t)T7_NKITS) % (int32_t)T7_NKITS);
-            if (da | dp) {
-                t7.audition = (int8_t)i;
+            } else if (t7_gk_t0[k] && !((held >> STEP_KEY[k]) & 1u)) {   /* up: its gate, quarter steps */
+                uint32_t q = ((fm1_ms - t7_gk_t0[k]) * 4u + sm / 2u) / sm;
+                t7_gk_t0[k] = 0;
+                if (t7.sel < T7_INST) {
+                    t7_voice_t *v = &t7.v[T7_GROUP[t7.sel]];
+                    t7_gate_set(t7.next_pat, t7.sel, k, q < 1u ? 1u : q > 15u ? 15u : q);
+                    if (v->inst == (int8_t)t7.sel && v->egate > 1u)
+                        v->egate = 1;                  /* the held sound: released */
+                }
                 t7.dirty = 1;
             }
         }
@@ -1435,6 +1508,29 @@ static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now)
         enc_take(panel.enc[EN_K3]);
         enc_take(panel.enc[EN_K4]);
         return 1;
+    }
+    if (t7.gating) {                                   /* GATE let go: keys still down end now */
+        for (k = 0; k < 16u; k++)
+            if (t7_gk_t0[k]) {
+                uint32_t sm = 15000u / (uint32_t)clamp(t7.bpm, 40, 240), q = ((fm1_ms - t7_gk_t0[k]) * 4u + sm / 2u) / sm;
+                if (t7.sel < T7_INST)
+                    t7_gate_set(t7.next_pat, t7.sel, k, q < 1u ? 1u : q > 15u ? 15u : q);
+                t7_gk_t0[k] = 0;
+            }
+        t7.gating = 0;
+        t7.dirty = 1;
+    }
+    if (t7.editon && t7.sel < T7_INST) {               /* EDIT on: ALGORITHM the voice's sound, PRESETS its kit */
+        int32_t da = panel_enc(EN_ALGO), dp = panel_enc(EN_PRESET);
+        uint32_t i = t7.sel;
+        if (da)
+            t7.src_snd[i] = (uint8_t)(((int32_t)t7.src_snd[i] + da % 15 + 15) % 15);
+        if (dp)
+            t7.src_kit[i] = (uint8_t)(((int32_t)t7.src_kit[i] + dp % (int32_t)T7_NKITS + (int32_t)T7_NKITS) % (int32_t)T7_NKITS);
+        if (da | dp) {
+            t7.audition = (int8_t)i;
+            t7.dirty = 1;
+        }
     }
     if ((pressed >> panel.btn[B_PLAY]) & 1u)
         t7_start_stop();
@@ -1710,7 +1806,7 @@ static int t7_leds(void)
     led_put(nl, 14u + T7K_OP3, t7.want_stut == PF_R32);
     led_put(nl, 14u + T7K_OP4, t7.want_vinyl < 0);
     led_put(nl, 14u + T7K_OP5, t7.want_vinyl > 0);
-    led_put(nl, 14u + T7K_PICK, t7.picking);
+    led_put(nl, 14u + T7K_PICK, t7.gating);
     led_put(nl, 14u + T7K_OP6, t7.want_tape);
     led_put(nl, 14u + T7K_PIT, t7.crush_on);
     led_put(nl, 14u + T7K_GLO, t7.verb_on);
@@ -2099,8 +2195,8 @@ static void t7_scene(int sel_mode)
 /* SEL + OCT: the bank picked, big, over everything: its letter and kit in the kit's colour */
 static void t7_bank_box(void)
 {
-    static const char *const K[T7_NBANK] = {"LATIN", "DRUMS", "SDS", "FM"};
-    static const uint8_t L[T7_NBANK] = {0, 1, 3, 4};   /* the bank's kit's layout (its colour) */
+    static const char *const K[T7_NBANK] = {"DRUMS", "LATIN", "SDS", "FM"};
+    static const uint8_t L[T7_NBANK] = {1, 0, 3, 4};   /* the bank's kit's layout (its colour) */
     char l[2] = {0, 0};
     uint32_t b = t7.bank % T7_NBANK;
     uint16_t ink = T7_INK, c = T7_LAY_TAG(L[b]);
