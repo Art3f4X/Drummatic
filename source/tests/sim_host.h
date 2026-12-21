@@ -136,6 +136,10 @@ static void sim_mark(uint32_t off, uint32_t n)
 #include "../firmware/src/lfo.c"
 #include "../firmware/src/drum_core.c"
 #include "../firmware/src/slicer.c"
+static void t7_mix(int32_t *ml, int32_t *mr, int32_t *sd, int32_t *sr, uint32_t n);   /* drummatic.c */
+static int t7_draw(void);
+static int t7_input(uint32_t pressed, uint32_t notes, uint32_t now);
+static int t7_leds(void);
 #include "../firmware/src/fx.c"
 #include "../firmware/src/usb_app8.c"
 #include "../firmware/src/midi_uart.c"
@@ -186,3 +190,4 @@ static int st_prog(uint32_t off, const void *src, uint32_t n)
 }
 #include "../firmware/src/storage.c"
 #include "../firmware/src/project.c"
+#include "../firmware/src/drummatic.c"     /* Drummatic: after storage.c, it saves its bank there */

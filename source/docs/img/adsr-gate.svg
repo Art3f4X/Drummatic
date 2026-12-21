@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="900" height="360" fill="#FFEFC4"/>
+<text x="450" y="36" font-size="24" font-weight="bold" fill="#202020" text-anchor="middle">ADSR + GATE: one hit</text>
+<!-- axes -->
+<line x1="80" y1="250" x2="860" y2="250" stroke="#202020" stroke-width="2"/>
+<line x1="80" y1="250" x2="80" y2="70" stroke="#202020" stroke-width="2"/>
+<text x="70" y="85" font-size="14" fill="#202020" text-anchor="end">full</text>
+<text x="70" y="254" font-size="14" fill="#202020" text-anchor="end">0</text>
+<!-- gate bar -->
+<rect x="80" y="280" width="430" height="26" rx="4" fill="#2EB1E3"/>
+<text x="295" y="299" font-size="15" font-weight="bold" fill="#202020" text-anchor="middle">GATE: how long you held the key (or 1 step)</text>
+<line x1="510" y1="60" x2="510" y2="310" stroke="#202020" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="515" y="72" font-size="13" fill="#202020">gate closes</text>
+<!-- envelope -->
+<path d="M80 250 L170 80 C 210 150, 250 160, 330 160 L510 160 C 560 220, 620 245, 760 249" fill="none" stroke="#E8332A" stroke-width="5" stroke-linejoin="round"/>
+<!-- stage labels -->
+<g font-size="17" font-weight="bold" fill="#202020" text-anchor="middle">
+<text x="125" y="120">A</text><text x="250" y="125">D</text><text x="420" y="150">S</text><text x="620" y="205">R</text></g>
+<g font-size="13" fill="#202020" text-anchor="middle">
+<text x="125" y="335">ATTACK (KNOB 1)</text><text x="250" y="335">DECAY (KNOB 2)</text><text x="420" y="335">SUSTAIN level (KNOB 3)</text><text x="660" y="335">RELEASE (KNOB 4; OFF = no cut)</text></g>
+<text x="860" y="235" font-size="13" fill="#202020" text-anchor="end">time</text>
+</svg>
