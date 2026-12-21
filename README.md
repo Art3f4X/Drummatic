@@ -24,19 +24,22 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 
 ---
 
+**New here? Read the [step-by-step tutorial](TUTORIAL.md).**
+
 ## How to play: every control at a glance
 
-![Drummatic controls on the FM-1](source/docs/controls.svg?v=11)
+![Drummatic controls on the FM-1](source/docs/controls.svg?v=12)
 
 **Key combos**
 
 - **EDIT** (on / off): while on, a white key picks the voice to edit (key 16 = ACCENT) and KNOB 1–4 set that voice's VOL / PIT / DEC / CUT; off, KNOB 1–4 set them for the whole mix
 - **SEL + SELECT knob** or **SEL + white key 1–8**: pick the kit (sound pack; 5–8 your own)
 - **SEL + PRESETS**: shuffle 0–6
-- **SEL + OCT− / OCT+**: switch bank (A LATIN, B DRUMS, C SDS, D FM)
+- **SEL + OCT− / OCT+**: switch bank (A DRUMS, B LATIN, C SDS, D FM)
 - **SEL + SAVE**: reload the 64 factory patterns
 - **LFO, then SAVE, then key 5–8**: save your own kit
-- **top black key (hold) + white key**, then **ALGORITHM** / **PRESETS**: give that key any sound from any kit
+- **top black key (hold) + hold a white key**: GATE, that step on and its gate as long as you held the key
+- **EDIT on + white key**, then **ALGORITHM** / **PRESETS**: give that key any sound from any kit
 - **REC (hold 1 s)**: clear the selected sound's line
 - **OCT− + OCT+ held at power-on**: panel setup
 
@@ -89,12 +92,12 @@ bank. Every bank works with every kit, but each one is written for its own kit's
 
 | Bank | For kit | What's in it |
 |---|---|---|
-| **A** | LATIN | Afro-Cuban / Caribbean (son, rumba, mambo, songo, merengue…), Brazil / Latin (samba, bossa, baião…), dance, breaks and fills |
-| **B** | DRUMS | disco, house, electro, funk, hip hop, boom bap, new wave, synthpop, rock, Motown, one drop, breakbeat, techno, Italo, Miami bass, shuffle |
+| **A** | DRUMS | disco, house, electro, funk, hip hop, boom bap, new wave, synthpop, rock, Motown, one drop, breakbeat, techno, Italo, Miami bass, shuffle |
+| **B** | LATIN | Afro-Cuban / Caribbean (son, rumba, mambo, songo, merengue…), Brazil / Latin (samba, bossa, baião…), dance, breaks and fills |
 | **C** | SDS | 80s pop, ballad, synth rock, tom disco, EBM, electro funk, new beat, darkwave, hi-NRG, "pew pew", tom groove, big beat, goth, industrial, space, boom |
 | **D** | FM | FM pop, city pop, J-pop, new jack, garage, 2-step, glitch, bell house, minimal, future funk, synthwave, trap, deep house, tech house, gamelan, dub |
 
-Banks B–D have 16 grooves in 4 versions each: **1** (main), **2** (variation), **FILL** (a roll in the last beat),
+Banks A, C and D have 16 grooves in 4 versions each: **1** (main), **2** (variation), **FILL** (a roll in the last beat),
 **BRK** (a break). Switching bank with unsaved edits saves them first (stopped; while playing: stop and save first).
 
 The screen shows the pattern's name, or `USER` once you change it.
@@ -143,7 +146,7 @@ two bongos, and so on).
 
 ### Mix and match (any key, any kit)
 
-Hold the **top black key** (far right). While it is held only these work (everything else is ignored):
+Press **EDIT** (on). Then:
 
 | Do this | Result |
 |---|---|
@@ -151,7 +154,8 @@ Hold the **top black key** (far right). While it is held only these work (everyt
 | **ALGORITHM** | change its sound (scrolls through that kit's 15 sounds) |
 | **PRESETS** | change which kit the sound comes from |
 
-The screen shows all 16 keys, each in its kit's colour. **SAVE** keeps your mix. Picking a kit on the LFO
+The screen shows all 16 keys, each in its kit's colour. Press **EDIT** again to go back (ALGORITHM is the tempo
+again). **SAVE** keeps your mix. Picking a kit on the LFO
 screen resets every key to that kit.
 
 ### Save your own kit (USER 1–4)
@@ -182,8 +186,16 @@ sound as it is.
 |---|---|---|---|
 | **ATTACK**: fade in (0 = instant … 30 ≈ 8 s) | **DECAY**: how fast it falls to SUSTAIN | **SUSTAIN**: the level held (30 = full) | **RELEASE**: the fade after one step (OFF = no cut) |
 
-The gate is one step (a 16th at the tempo): the sound holds at SUSTAIN for one step, then RELEASE fades it.
-The envelope shapes the sound's own decay; it can shorten a sound but not make it ring longer (use DEC for that).
+The gate is one step (a 16th at the tempo) unless you record one (**GATE**, below): the sound holds at SUSTAIN
+for the gate, then RELEASE fades it. The envelope shapes the sound's own decay; it can shorten a sound but not
+make it ring longer (use DEC for that).
+
+### GATE — the top black key
+
+Hold the **top black key** (far right, between keys 15 and 16). The sequencer stays on screen. Now **hold a
+white key**: that step of the selected sound turns on, the sound plays while you hold, and the time you held it
+becomes that step's **gate** (in quarter steps, ¼ to 3¾ steps). Each step can have its own gate: a variable
+envelope XOX. The gate only cuts a sound when its ADSR **RELEASE** is set below OFF. Gates are saved with SAVE.
 
 ### The SDS kit
 
@@ -217,7 +229,7 @@ pages, then the ADSR page (press ENV again for the next, after ADSR it closes):
 | **GLO** | reverb on/off |
 | **MONO** | solo the selected sound on/off |
 | **POLY** | delay on/off |
-| **top black key** (hold) + white key | sound picker for that key (see below) |
+| **top black key** (hold) + white key (hold) | GATE: the step on, its gate = how long you held it ([GATE](#gate--the-top-black-key)) |
 
 Key lights show what's on.
 
