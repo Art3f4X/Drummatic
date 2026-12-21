@@ -1,5 +1,7 @@
 # Drummatic — the tutorial
 
+<p><img src="source/docs/img/boot.png" width="360" alt="boot"></p>
+
 **A synth drum machine for the M-VAVE FM-1.** This guide takes you from a fresh FM-1 to your own beats,
 your own sounds and your own kits. It starts easy and goes deeper as you go: read the first two chapters
 and you can already make music.
@@ -52,6 +54,10 @@ Switch the FM-1 on. After the start screen you see the **step grid**: 16 rows of
 3. Turn **ALGORITHM** to change the tempo (40–240 BPM).
 4. Press **PLAY** again to stop.
 
+<p><img src="source/docs/img/main.png" width="320" alt="main"> <img src="source/docs/img/main-playing.png" width="320" alt="main-playing"></p>
+
+*Left: the main screen. Right: playing (the step strip shows where it is).*
+
 **Make your own**
 
 1. Turn **PRESETS** to an empty pattern, or hold **REC** for 1 second to clear the selected sound's line.
@@ -70,6 +76,8 @@ Switch the FM-1 on. After the start screen you see the **step grid**: 16 rows of
 ---
 
 ## 3. The panel: what every control does
+
+![Drummatic controls on the FM-1](source/docs/controls.svg)
 
 ### The knobs
 
@@ -132,10 +140,18 @@ The 16 white keys are the 16 steps of the selected sound. Press one to switch th
 - **MODE**: PLAY/STOP, shuffle, the pattern (e.g. **A12**) and its name, `USER` once you change it, `*` when
   not saved. The **ALL** line shows the whole mix's knobs (V P D C).
 
+<p><img src="source/docs/img/main-drums.png" width="320" alt="main-drums"></p>
+
+*The DRUMS kit: orange name boxes, the snare selected (TRACK box).*
+
 **Pop-ups**
 
 - Hold **SEL** or switch **EDIT** on: all 16 keys with their sounds, in their kit colours.
 - Switch bank: a big box shows the bank's letter and kit.
+
+<p><img src="source/docs/img/sel-kit.png" width="320" alt="sel-kit"> <img src="source/docs/img/bank.png" width="320" alt="bank"></p>
+
+*Left: SEL held (the kit menu). Right: the bank box after SEL + OCT+.*
 
 ---
 
@@ -175,6 +191,10 @@ There are **4 banks of 64 patterns**: **A1–A64**, **B1–B64**, **C1–C64**, 
 
 Picking a kit sets all 15 keys to that kit's sounds. The patterns don't change, so one pattern sounds very
 different on each kit.
+
+<p><img src="source/docs/img/kits.png" width="320" alt="kits"></p>
+
+*The kit list (LFO): DRUMS picked; 5–8 are free for your own kits.*
 
 ### The 16 sounds per kit
 
@@ -219,6 +239,10 @@ KNOB 1–4 are **VOL, PIT, DEC, CUT**.
 
 Both add up: a voice plays with its own setting and the mix setting on top.
 
+<p><img src="source/docs/img/edit.png" width="320" alt="edit"> <img src="source/docs/img/edit-snare.png" width="320" alt="edit-snare"></p>
+
+*EDIT on: press a key to choose the voice; its own VOL PIT DEC CUT show on top.*
+
 ### Level 2: the SYNTH page (ENV)
 
 Choose a sound with **SELECT**, then press **ENV**. Four more knobs, −15…+15 (0 = the kit's sound):
@@ -230,6 +254,10 @@ Choose a sound with **SELECT**, then press **ENV**. Four more knobs, −15…+15
 | 3 | **FM** | brightness (hats and cymbals: the metal level) |
 | 4 | **COLOR** | the noise filter, darker ↔ brighter |
 
+<p><img src="source/docs/img/env-synth.png" width="320" alt="env-synth"></p>
+
+*The SYNTH page on the DRUMS snare.*
+
 ### The SDS kit's pages
 
 SDS sounds work like a channel of the classic SDS-800: tone + noise → one sweeping filter → one decay, plus a
@@ -239,6 +267,10 @@ click. ENV has two pages for them:
 |---|---|---|---|---|
 | **SDS 1/2** | FILTER: filter pitch | SWEEP: filter sweep | BEND: pitch bend up/down | BAL: noise ↔ tone |
 | **SDS 2/2** | CLK P (kicks) / RESO (snares) / SKIN (toms) | CLICK: click level | SENS: softer hits sweep less | – |
+
+<p><img src="source/docs/img/env-sds1.png" width="320" alt="env-sds1"> <img src="source/docs/img/env-sds2.png" width="320" alt="env-sds2"></p>
+
+*The two SDS pages (here on SDS snare 1: its own control is RESO).*
 
 Accented steps hit harder, so the filter sweeps further: put the ACCENT row to work on SDS toms.
 
@@ -259,6 +291,10 @@ The last **ENV** page is an envelope over the selected sound (all kits):
 | 3 | **SUSTAIN** | 0–30 | the level held while the gate is open (30 = full) |
 | 4 | **RELEASE** | 0–30 / OFF | the fade after the gate closes (OFF = no cut) |
 
+<p><img src="source/docs/img/env-adsr.png" width="320" alt="env-adsr"></p>
+
+![ADSR and the gate](source/docs/img/adsr-gate.svg)
+
 **0 / 15 / 30 / OFF** is the sound unchanged. The envelope can shape and shorten a sound, not make it ring
 longer than its own decay (use DEC for that).
 
@@ -268,6 +304,8 @@ The **gate** is how long a hit is "held". By default it's one step (a 16th note)
 fades the sound. So: **RELEASE must be below OFF** for the gate to do anything.
 
 ### GATE recording: a gate per step
+
+![GATE recording](source/docs/img/gate-howto.svg)
 
 1. Choose a sound with **SELECT** and set its ADSR: e.g. SUSTAIN 30, RELEASE 5.
 2. **Hold the top black key** (far right, between keys 15 and 16). The sequencer stays on screen.
@@ -321,6 +359,10 @@ Load it any time with **SEL + key 5–8**, like any other kit.
 | POLY | delay | |
 
 **FX knobs:** press **FX**. The 4 knobs edit the last effect you touched (or turn **SELECT** to choose):
+
+<p><img src="source/docs/img/fx.png" width="320" alt="fx"></p>
+
+*FX: the stutter's knobs; the row underneath shows which effects are on.*
 
 | Effect | KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 |
 |---|---|---|---|---|

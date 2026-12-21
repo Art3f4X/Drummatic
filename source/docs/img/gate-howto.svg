@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="900" height="300" fill="#FFEFC4"/>
+<text x="450" y="36" font-size="24" font-weight="bold" fill="#202020" text-anchor="middle">GATE recording</text>
+<g font-size="16" fill="#202020">
+<rect x="30" y="70" width="250" height="170" rx="12" fill="#fff" stroke="#202020" stroke-width="2.5"/>
+<text x="155" y="105" font-size="40" font-weight="bold" text-anchor="middle">1</text>
+<text x="155" y="140" text-anchor="middle">Hold the top black key</text>
+<text x="155" y="162" text-anchor="middle">(between keys 15 and 16)</text>
+<rect x="125" y="185" width="60" height="40" rx="6" fill="#202020"/>
+<rect x="325" y="70" width="250" height="170" rx="12" fill="#fff" stroke="#202020" stroke-width="2.5"/>
+<text x="450" y="105" font-size="40" font-weight="bold" text-anchor="middle">2</text>
+<text x="450" y="140" text-anchor="middle">Hold a white key</text>
+<text x="450" y="162" text-anchor="middle">as long as the note should be</text>
+<rect x="355" y="185" width="40" height="45" rx="5" fill="#fff" stroke="#202020" stroke-width="2"/>
+<rect x="400" y="190" width="150" height="18" rx="4" fill="#2EB1E3"/>
+<text x="475" y="225" font-size="13" text-anchor="middle">tap = short · hold = long</text>
+<rect x="620" y="70" width="250" height="170" rx="12" fill="#fff" stroke="#202020" stroke-width="2.5"/>
+<text x="745" y="105" font-size="40" font-weight="bold" text-anchor="middle">3</text>
+<text x="745" y="140" text-anchor="middle">Let go, press PLAY:</text>
+<text x="745" y="162" text-anchor="middle">each step plays its own length</text>
+<g fill="#E8332A"><rect x="650" y="190" width="20" height="16"/><rect x="690" y="190" width="60" height="16"/><rect x="770" y="190" width="10" height="16"/><rect x="800" y="190" width="40" height="16"/></g>
+</g>
+<text x="450" y="275" font-size="14" fill="#202020" text-anchor="middle">The gate cuts the sound only when the ADSR page's RELEASE is below OFF.</text>
+</svg>
