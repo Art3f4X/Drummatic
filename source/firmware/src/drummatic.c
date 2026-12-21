@@ -285,8 +285,8 @@ _Static_assert(sizeof(t7_store_t) <= ST_PAYLOAD_MAX, "the 727 bank fits one stor
 static t7_store_t t7_st;
 /* GATE (the top black key held + a white key, held): each step's gate, a nibble, 0 = one step (as before), 1..15 =
  * quarter steps; the bank's in .pool, saved in two objects per bank (Hortator's lock / variation slots, unused here) */
-static uint8_t t7_gate[T7_NPAT][T7_INST][8] __attribute__((section(".pool")));
-static uint16_t t7_swap[T7_NPAT][T7_NTRK] __attribute__((section(".pool")));   /* (store 13: banks A B swapped) */
+static uint8_t t7_gate[T7_NPAT][T7_INST][8] __attribute__((section(".pool"), aligned(4)));
+#define t7_swap (*(uint16_t (*)[T7_NPAT][T7_NTRK])(void *)t7_gate)   /* (store 13's bank swap: the gates' room, loaded after) */
 static uint32_t t7_gk_t0[16] __attribute__((section(".pool")));                /* GATE: when each key went down */
 #define T7_GOBJ(b, h) (OBJ_LOCKS0 + (b) * 2u + (h))
 _Static_assert(sizeof t7_gate == 2u * 3840u && 3840u <= ST_PAYLOAD_MAX, "a bank's gates: two objects");
