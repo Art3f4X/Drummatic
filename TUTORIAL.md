@@ -1,7 +1,7 @@
 <p><img src="source/docs/img/boot.png" width="480" alt="boot"></p>
 
-**A synth drum machine for the M-VAVE FM-1.** This guide takes you from a fresh FM-1 to your own beats,
-your own sounds and your own kits. It starts easy and goes deeper as you go: read the first two chapters
+**A synth drum machine for the M-VAVE FM-1.** This guide takes you from your first beat
+to your own sounds and your own kits. It starts easy and goes deeper as you go: read the first two chapters
 and you can already make music.
 
 > Drummatic replaces the FM-1's own firmware. It is free, open source (GPL-3.0) and made by a fan, not by
