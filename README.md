@@ -1,4 +1,4 @@
-# Drummatic
+
 
 <p><img src="source/docs/img/boot.png" width="480" alt="Drummatic"></p>
 
