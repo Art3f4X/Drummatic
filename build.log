@@ -1,0 +1,17 @@
+font MD_F3: h 5, 32..126, 69 glyphs, 570 B
+font MD_BIG: h 8, 48..57, 10 glyphs, 90 B
+font MD_ICON: h 5, 97..117, 5 glyphs, 126 B
+tables: /home/runner/work/Drummatic/Drummatic/source/build/gen/felucca_tables.h
+loader: image 7736 B at 0x1c0a800, bss end 0x1c0f208
+loader: ota.bin 6493 B
+generated waves into /home/runner/work/Drummatic/Drummatic/source/build/genwav
+samples: no CC0 samples in assets/samples-cc0 - generated material only
+samples: 0 sets, 0 zones, 0 B ADPCM, TR-727 15 voices
+seek: 0 samples x 127 START states
+  ok    .ram_text: 909 insns, no calls
+  ok    image 375024 B; RAM .data+.bss 98156 B of 98304; pool 335692 B of 344064
+  ok    web editor: .data+.bss 408 B, pool 400 B
+  ok    register access: hal/ only (src/, src/ble/, loader/ clean)
+app      /home/runner/work/Drummatic/Drummatic/source/build/felucca.bin  375024 B
+loader   /home/runner/work/Drummatic/Drummatic/source/build/loader/ota.bin  6493 B
+package  /home/runner/work/Drummatic/Drummatic/source/build/felucca-UNTESTED.fwsc  609649 B, identity FM-1_900
