@@ -30,6 +30,8 @@ click **Install** (Windows warns about an unknown app? **More info → Run anywa
 
 The same guide as a PDF to print: **[Drummatic-Tutorial.pdf](Drummatic-Tutorial.pdf)**.
 
+**3D-printed skin** with all the Drummatic labels (steps 1–16, knobs, FX): **[Drummatic skin on Printables](https://www.printables.com/model/1971610-drummatic-skin-for-m-vave-fm-1)**.
+
 <!-- tutorial:start (made from TUTORIAL.md by source/tools/sync_readme.py: edit TUTORIAL.md, not this) -->
 ## Contents
 
