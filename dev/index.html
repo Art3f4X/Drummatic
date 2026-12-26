@@ -1,0 +1,622 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Drummatic's landing page: tools/make_installer.py puts the installer's script in and writes index.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEST VERSION: Drummatic: a drum machine for the M-VAVE FM-1</title>
+<meta name="description" content="Free synth drum machine firmware for the M-VAVE FM-1: 256 patterns, 4 kits, no samples. Hear it and install it from your browser.">
+<meta property="og:title" content="Drummatic: a drum machine for the M-VAVE FM-1">
+<meta property="og:description" content="Free synth drum machine firmware. 256 patterns, 4 kits, no samples. Installs from your browser.">
+<meta property="og:image" content="https://art3f4x.github.io/Drummatic/landing/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%232EB1E3' d='M0 0h2v2H0z'/%3E%3Cpath fill='%23E8332A' d='M2 0h2v2H2z'/%3E%3Cpath fill='%23F28C28' d='M0 2h2v2H0z'/%3E%3Cpath fill='%23202020' d='M2 2h2v2H2z'/%3E%3C/svg%3E">
+<style>
+:root{--paper:#FFEFC4;--ink:#202020;--soft:#5b5340;--blue:#2EB1E3;--red:#E8332A;--orange:#F28C28;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.5 system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:16px}
+h1{margin:0;line-height:0}
+h2{margin:0 0 12px;font-size:28px;line-height:1.2;text-wrap:balance}
+p{margin:0 0 12px;max-width:62ch}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+html[lang=en] .nl,html[lang=nl] .en{display:none}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.top img{width:min(300px,80vw);height:auto;image-rendering:pixelated}
+.tools{display:flex;gap:12px}
+.jump{background:var(--red);color:#fff;font:700 18px/1 system-ui,sans-serif;padding:15px 20px;text-decoration:none}
+.jump:hover{background:#cf281f}
+.lang{display:flex;border:3px solid var(--ink)}
+.lang button{border:0;background:none;color:var(--ink);font:600 16px/1 system-ui,sans-serif;padding:13px 14px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.lead{font-size:22px;line-height:1.35;margin:18px 0 0;max-width:46ch}
+
+.fm1{position:relative;border:3px solid var(--ink);line-height:0;overflow:hidden}
+.fm1 img{width:100%;height:auto}
+#lcd{position:absolute;left:30.03%;top:14.6%;width:17.4%;height:27.55%;border-radius:2%;background:#FFEFC4}
+.key{position:absolute;top:76.7%;width:.95%;height:8.8%;margin-left:-.47%;border-radius:9px;background:#ff5a3c;box-shadow:0 0 1.1vw .25vw #ff5a3cb0;opacity:0}
+.key.on{opacity:1}
+.kits{display:grid;grid-template-columns:repeat(4,1fr);border:3px solid var(--ink);border-top:0}
+.kits button{border:0;border-left:3px solid var(--ink);background:var(--c);color:var(--ink);font:700 20px/1.2 system-ui,sans-serif;padding:14px 6px;cursor:pointer;min-width:0}
+.kits button:first-child{border-left:0}
+.kits small{display:block;font-weight:500;font-size:14px;margin-top:2px}
+.kits button:hover{box-shadow:inset 0 -6px 0 var(--ink)}
+.kits button[aria-pressed=true]{background:var(--ink);color:var(--c)}
+.hint{font-size:15px;color:var(--soft);margin:8px 0 0;min-height:1.5em}
+
+section{margin:40px 0}
+.box{background:var(--ink);color:var(--paper);padding:24px}
+.box .soft{color:#d8cba6}
+#go{display:block;width:100%;border:0;background:var(--red);color:#fff;font:700 26px/1.2 system-ui,sans-serif;padding:20px;cursor:pointer;margin:16px 0 0}
+#go:hover:not(:disabled){background:#cf281f}
+#go:disabled{background:#4a4a4a;color:#cfc7b0;cursor:default}
+progress{appearance:none;-webkit-appearance:none;display:block;width:100%;height:12px;border:0;background:#3a3a3a;margin:0}
+progress::-webkit-progress-bar{background:#3a3a3a}
+progress::-webkit-progress-value{background:var(--orange)}
+progress::-moz-progress-bar{background:var(--orange)}
+#status{font-weight:600;margin:12px 0 0;min-height:1.5em}
+ol,ul{margin:14px 0 0;padding-left:24px}
+li{margin:6px 0}
+details{margin-top:14px}
+summary{cursor:pointer;padding:6px 0}
+details p{margin-top:10px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:18px}
+figure{margin:0}
+figure img{width:100%;height:auto;image-rendering:pixelated;border:3px solid var(--ink);display:block}
+figcaption{margin-top:8px;font-size:16px;line-height:1.4}
+figcaption b{display:block;font-size:18px}
+.links{display:grid;grid-template-columns:repeat(3,1fr);border:3px solid var(--ink);margin-top:14px}
+.links a{padding:16px;text-decoration:none;font-weight:700;font-size:19px;border-left:3px solid var(--ink)}
+.links a:first-child{border-left:0}
+.links a:hover{background:var(--ink);color:var(--paper)}
+.links small{display:block;font-weight:400;font-size:15px;line-height:1.4;margin-top:4px}
+footer{border-top:3px solid var(--ink);padding:16px 0 32px;font-size:15px;color:var(--soft)}
+footer p{max-width:none;margin:0 0 6px}
+@media(max-width:640px){
+ .kits{grid-template-columns:1fr 1fr}
+ .kits button:nth-child(3){border-left:0}
+ .kits button:nth-child(n+3){border-top:3px solid var(--ink)}
+ .shots,.links{grid-template-columns:1fr}
+ .shots figure{max-width:340px}
+ .links a{border-left:0;border-top:3px solid var(--ink)}
+ .links a:first-child{border-top:0}
+ .lead{font-size:20px}
+ .box{padding:20px 16px}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<h1><img src="landing/logo.png" width="296" height="56" alt="Drummatic"></h1>
+<div class="tools"><a class="jump" href="#install"><span class="en">Install</span><span class="nl">Installeer</span></a>
+<div class="lang"><button type="button" data-l="nl" lang="nl">Nederlands</button><button type="button" data-l="en" lang="en">English</button></div></div>
+</div>
+
+<div class="fm1" id="fm1"><img src="landing/fm1.jpg" width="1352" height="839" alt="M-VAVE FM-1 with the 3D-printed Drummatic skin"><canvas id="lcd" width="240" height="240" aria-hidden="true"></canvas></div>
+<div class="kits">
+<button type="button" data-kit="sds" aria-pressed="false" style="--c:#2EB1E3">SDS<small>80s pop</small></button>
+<button type="button" data-kit="latin" aria-pressed="false" style="--c:#F0463D">LATIN<small>samba</small></button>
+<button type="button" data-kit="drums" aria-pressed="false" style="--c:#F28C28">DRUMS<small>house</small></button>
+<button type="button" data-kit="fm" aria-pressed="false" style="--c:#FFFFFF">FM<small>future funk</small></button>
+</div>
+<p class="hint" id="hint" role="status"></p>
+<p class="lead en">Turn your M-VAVE FM-1 into an 80s-style drum machine. 256 patterns, 4 kits, and every sound is synthesized live. Free.</p>
+<p class="lead nl">Maak van je M-VAVE FM-1 een drumcomputer in jaren 80-stijl. 256 patronen, 4 kits, en elk geluid wordt live gemaakt. Gratis.</p>
+
+<section class="box" id="install">
+<h2><span class="en">Install it on your FM-1</span><span class="nl">Zet het op je FM-1</span></h2>
+<p class="soft en">On a computer, with Chrome, Edge or Brave.</p>
+<p class="soft nl">Op een computer, met Chrome, Edge of Brave.</p>
+<button id="go" type="button" disabled data-t="install"></button>
+<progress id="bar" max="100" value="0" aria-label="Install"></progress>
+<p id="status" role="status"></p>
+<ol class="en">
+<li>Save your own work first. Drummatic replaces the FM-1's own firmware.</li>
+<li>Connect the FM-1 to your computer with a USB data cable.</li>
+<li>Click Install and allow MIDI when the browser asks.</li>
+<li>Keep the cable in until it says Done. The FM-1 restarts by itself.</li>
+</ol>
+<ol class="nl">
+<li>Bewaar eerst je eigen werk. Drummatic vervangt de firmware van de FM-1.</li>
+<li>Sluit de FM-1 met een USB-datakabel aan op je computer.</li>
+<li>Klik op Installeer en sta MIDI toe als de browser dat vraagt.</li>
+<li>Laat de kabel zitten tot er Klaar staat. De FM-1 start vanzelf opnieuw.</li>
+</ol>
+<details>
+<summary><span class="en">It doesn't work in my browser</span><span class="nl">Het werkt niet in mijn browser</span></summary>
+<p class="en">On Windows you can use the <a href="Drummatic-installer.exe">Windows installer</a> (12 MB). If Windows warns about an unknown app, choose More info, then Run anyway.</p>
+<p class="nl">Op Windows kun je het <a href="Drummatic-installer.exe">Windows-installatieprogramma</a> gebruiken (12 MB). Waarschuwt Windows voor een onbekende app? Kies Meer informatie en dan Toch uitvoeren.</p>
+</details>
+<details>
+<summary><span class="en">Going back, and if something goes wrong</span><span class="nl">Terug naar het origineel, en als er iets misgaat</span></summary>
+<p data-t="risk"></p>
+<p><span data-t="back"></span> <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">www.m-vave.com/download</a></p>
+<p><span data-t="brick"></span> <a href="https://github.com/DeadActive/hortator/blob/main/docs/RECOVERY.md" target="_blank" rel="noopener">Recovery guide</a>. <span data-t="brick2"></span> <a href="https://github.com/kurogedelic/FM-1-transporter" target="_blank" rel="noopener">FM-1-transporter</a></p>
+</details>
+<details><summary><span class="en">Technical log</span><span class="nl">Technisch logboek</span></summary><pre id="log"></pre></details>
+</section>
+
+<section>
+<h2><span class="en">One key is one step</span><span class="nl">Eén toets is één stap</span></h2>
+<p class="en">Press a white key to put a hit on that step. Press PLAY. That's a beat.</p>
+<p class="nl">Druk op een witte toets om een slag op die stap te zetten. Druk op PLAY. Dat is een beat.</p>
+<div class="shots">
+<figure><img src="landing/edit.png" width="480" height="480" loading="lazy" alt="Drummatic's EDIT screen"><figcaption class="en"><b>Bend every sound</b>Volume, pitch, decay and cut-off for each drum, right on the four knobs.</figcaption><figcaption class="nl"><b>Verbuig elk geluid</b>Volume, toonhoogte, decay en cut-off per drum, gewoon op de vier knoppen.</figcaption></figure>
+<figure><img src="landing/env-adsr.png" width="480" height="480" loading="lazy" alt="Drummatic's ADSR screen"><figcaption class="en"><b>Every step its own length</b>Hold the top black key and play: how long you hold a key is how long that step sounds.</figcaption><figcaption class="nl"><b>Elke stap zijn eigen lengte</b>Houd de bovenste zwarte toets vast en speel: zo lang je een toets vasthoudt, klinkt die stap.</figcaption></figure>
+<figure><img src="landing/fx.png" width="480" height="480" loading="lazy" alt="Drummatic's FX screen"><figcaption class="en"><b>Play the effects</b>Stutter, vinyl scratch, tape stop, bitcrusher, reverb and delay on the black keys.</figcaption><figcaption class="nl"><b>Speel met effecten</b>Stutter, vinyl scratch, tape stop, bitcrusher, reverb en delay op de zwarte toetsen.</figcaption></figure>
+</div>
+</section>
+
+<section>
+<h2><span class="en">More</span><span class="nl">Meer</span></h2>
+<div class="links">
+<a href="landing/Drummatic-Tutorial.pdf"><span class="en">Tutorial (PDF)</span><span class="nl">Handleiding (PDF)</span><small class="en">From your first beat to your own kits, with pictures.</small><small class="nl">Van je eerste beat tot je eigen kits, met plaatjes. In het Engels.</small></a>
+<a href="https://www.printables.com/model/1971610-drummatic-skin-for-m-vave-fm-1"><span class="en">3D-print the skin</span><span class="nl">Print de skin in 3D</span><small class="en">The labeled cover from the photo, on Printables.</small><small class="nl">De hoes met labels van de foto, op Printables.</small></a>
+<a href="https://github.com/Art3f4X/Drummatic"><span class="en">Source code</span><span class="nl">Broncode</span><small class="en">Free and open source, on GitHub.</small><small class="nl">Gratis en open source, op GitHub.</small></a>
+</div>
+</section>
+
+<footer>
+<p class="en">Made by a fan, not by M-VAVE. M-VAVE and FM-1 are trademarks of their respective owners.</p>
+<p class="nl">Gemaakt door een fan, niet door M-VAVE. M-VAVE en FM-1 zijn merken van hun eigenaren.</p>
+<p>Built on Hortator by DEADACTIVE and Felucca by Leo Kuroshita (@kurogedelic), <a href="https://hugelton.com" target="_blank" rel="noopener">Hügelton Instruments</a>. Font: Terminus (Dimitar Toshkov Zhekov, SIL OFL 1.1). <span data-t="license"></span></p>
+</footer>
+</main>
+
+<script>
+/* the demos: real sound and screens out of the firmware (tools/make_demos.py) */
+(() => {
+  const X = [114,193,270,347,424,499,575,651.5,726.5,801,875,949.5,1024,1099,1172.5,1246];
+  const box = document.getElementById("fm1"), g = document.getElementById("lcd").getContext("2d");
+  const btn = [...document.querySelectorAll("[data-kit]")], hint = document.getElementById("hint");
+  const keys = X.map((x) => { const e = document.createElement("i"); e.className = "key"; e.style.left = x / 13.52 + "%"; box.append(e); return e; });
+  const MSG = { idle: ["Press a kit to hear it. This is the real firmware's sound and screen.", "Druk op een kit om hem te horen. Dit is het echte geluid en scherm van de firmware."],
+    load: ["Loading…", "Laden…"], play: ["Press again to stop.", "Druk nog een keer om te stoppen."],
+    fail: ["The sound did not load. Reload the page and try again.", "Het geluid laadt niet. Herlaad de pagina en probeer het opnieuw."] };
+  let msg = "idle", info, ac, cur = null, src = null, t0 = 0, ticket = 0;
+  const imgs = {}, bufs = {};
+  const tell = (m) => { msg = m; hint.textContent = MSG[m][document.documentElement.lang === "nl" ? 1 : 0]; };
+  window.demoLang = () => tell(msg);
+  const pic = (k) => imgs[k] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete imgs[k]; no(new Error(k)); }; i.src = `landing/${k}.png`; });
+  const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + " " + r.status); return r; };
+  const draw = (im, k, n) => { g.imageSmoothingEnabled = false; g.drawImage(im, n % 8 * 240, (n >> 3) * 240, 240, 240, 0, 0, 240, 240);
+    keys.forEach((e, i) => e.classList.toggle("on", !!(info && k && info[k].leds[n] >> i & 1))); };
+  const ready = get("landing/demos.json").then((r) => r.json()).then((j) => { info = j; });
+  ready.catch(() => {});
+  pic("sds").then((im) => { if (!cur) draw(im, null, 0); }).catch(() => {});
+  const stop = () => { ticket++; if (src) { src.stop(); src = null; } cur = null; btn.forEach((b) => b.setAttribute("aria-pressed", "false")); keys.forEach((e) => e.classList.remove("on")); };
+  btn.forEach((b) => b.onclick = async () => {
+    const k = b.dataset.kit, same = cur === k;
+    stop();
+    if (same) { tell("idle"); return; }
+    const my = ticket;
+    cur = k; b.setAttribute("aria-pressed", "true"); tell("load");
+    try {
+      ac ||= new (window.AudioContext || window.webkitAudioContext)();
+      ac.resume();
+      await ready;
+      const [im, buf] = await Promise.all([pic(k), bufs[k] || get(`landing/${k}.mp3`).then((r) => r.arrayBuffer()).then((a) => ac.decodeAudioData(a))]);
+      bufs[k] = buf;
+      if (my !== ticket) return;
+      const d = info[k];
+      src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+      src.loopStart = d.start; src.loopEnd = d.start + d.loop;
+      src.connect(ac.destination); t0 = ac.currentTime + 0.05; src.start(t0, d.start); tell("play");
+      let was = -1;
+      const tick = () => {
+        if (my !== ticket) return;
+        const t = ac.currentTime - t0 - (ac.outputLatency || 0) - 0.03, n = t < 0 ? 0 : Math.floor(t % d.loop / d.loop * 64) % 64;
+        if (n !== was) draw(im, k, was = n);
+        requestAnimationFrame(tick);
+      };
+      tick();
+    } catch (e) { if (my === ticket) { stop(); tell("fail"); } }
+  });
+})();
+</script>
+<script type="module">
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
+//
+// FM-1 .fwsc packages in the browser: the package identity and the image the
+// device reads during an update.
+
+const BLOCKS = 20, BLK = 0x30, KEEP = 0x2F;
+
+// the package identity ("FM-1_904"): one marker byte after each of the first 20 blocks
+function productOf(fwsc) {
+  if (fwsc.length < BLOCKS * BLK) throw new Error("not an FM-1 package (too short)");
+  let s = "";
+  for (let i = 0; i < BLOCKS; i++) {
+    const m = fwsc[i * BLK + KEEP];
+    if (m !== 0x7D) s += String.fromCharCode((m - i - 1) & 0xFF);
+  }
+  return s;
+}
+
+// the image the device addresses during an update: the .fwsc without the 20 marker bytes
+function logicalImage(fwsc) {
+  const out = new Uint8Array(fwsc.length - BLOCKS);
+  for (let i = 0; i < BLOCKS; i++) out.set(fwsc.subarray(i * BLK, i * BLK + KEEP), i * KEEP);
+  out.set(fwsc.subarray(BLOCKS * BLK), BLOCKS * KEEP);
+  return out;
+}
+
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
+//
+// The FM-1 USB-MIDI update protocol over WebMIDI (after tools/fm1_install.py).
+// Step 1: the running firmware (official
+// or Felucca) reads parts of the package and stages the update loader. Step 2:
+// the loader reads the whole image and writes it. Both steps are "the device
+// asks, we answer": cmd 0x30 read requests on the logical image.
+
+const HS_QUERY = [0xF0, 0x00, 0x32, 0x45, 0x00, 0x00, 0x00, 0x40, 0x7F, 0xF7];
+const UPGRADE = [0xF0, 0x22, 0x24, 0x35, 0x7F, 0xF7];
+const MAXDATA = 512;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const IS_OTA = (id) => /^ota-/i.test(id.model);
+
+// errors carry a code the pages translate: notfound, model, stopped, noloader, lost, noreturn,
+// mismatch (detail: the identity the device reports), badreq
+function fail(code, msg, detail = "") { const e = new Error(msg); e.code = code; e.detail = detail; return e; }
+
+function pack7(data) {
+  const out = []; let acc = 0, nb = 0;
+  for (const b of data) {
+    acc |= b << nb; nb += 8;
+    while (nb >= 7) { out.push(acc & 0x7F); acc >>>= 7; nb -= 7; }
+  }
+  if (nb) out.push(acc & 0x7F);
+  return out;
+}
+
+function unpack7(s) {
+  const out = []; let acc = 0, nb = 0;
+  for (const b of s) {
+    acc |= (b & 0x7F) << nb; nb += 7;
+    while (nb >= 8) { out.push(acc & 0xFF); acc >>>= 8; nb -= 8; }
+  }
+  return out;
+}
+
+function response(addr, data, fl = 0) {
+  const len = data.length;
+  const body = [0x00, 0x59, 0x30, (len + 8) & 0xFF, ((len + 8) >> 8) & 0xFF, 0, fl,
+    addr & 0xFF, (addr >>> 8) & 0xFF, (addr >>> 16) & 0xFF, (addr >>> 24) & 0xFF,
+    len & 0xFF, (len >> 8) & 0xFF, 0, ...data];
+  let s = 0;
+  for (let i = 6; i < body.length; i++) s += body[i];
+  body.push(~s & 0xFF);
+  return [0xF0, ...pack7(body), 0xF7];
+}
+
+function parseRequest(pkt) {
+  if (pkt[0] !== 0xF0 || pkt[pkt.length - 1] !== 0xF7) return null;
+  const u = unpack7(pkt.slice(1, -1));
+  if (u.length !== 15 || u[0] !== 0 || u[1] !== 0x59 || u[2] !== 0x30) return null;
+  let s = 0;
+  for (let i = 6; i < 14; i++) s += u[i];
+  if ((~s & 0xFF) !== u[14]) return null;
+  return { fl: u[6], addr: (u[7] | (u[8] << 8) | (u[9] << 16) | (u[10] << 24)) >>> 0, len: u[11] | (u[12] << 8) | (u[13] << 16) };
+}
+
+function parseIdentity(pkt) {
+  const d = unpack7(pkt.slice(1, -1));
+  if (d.length !== 34 || d[0] !== 0 || d[1] !== 0x59 || d[2] !== 0x11) return null;
+  const txt = String.fromCharCode(...d.slice(6, 33)).replace(/\0+$/, "");
+  const m = /^([^_]+)_(\d+)$/.exec(txt);
+  return m ? { text: txt, model: m[1], version: parseInt(m[2], 10) } : null;
+}
+
+// one MIDI in/out pair with a SysEx queue
+class Link {
+  constructor(input, output) {
+    this.input = input; this.output = output; this.q = []; this.waiter = null;
+    input.onmidimessage = (ev) => {
+      if (ev.data[0] !== 0xF0) return;
+      this.q.push(Array.from(ev.data));
+      if (this.waiter) { const w = this.waiter; this.waiter = null; w(); }
+    };
+  }
+  get lost() { return this.input.state === "disconnected" || this.output.state === "disconnected"; }
+  // false when the port is gone (unplugged): WebMIDI throws on a disconnected output
+  send(bytes) {
+    try { this.output.send(bytes); return true; } catch (_) { return false; }
+  }
+  drain() { this.q.length = 0; }
+  async read(ms) {
+    if (!this.q.length) {
+      let tm;
+      await Promise.race([new Promise((r) => { this.waiter = r; }), new Promise((r) => { tm = setTimeout(r, ms); })]);
+      clearTimeout(tm);
+      this.waiter = null;
+    }
+    return this.q.shift() || null;
+  }
+  close() { this.input.onmidimessage = null; }
+}
+
+async function handshake(link, tries = 3) {
+  link.drain();
+  for (let t = 0; t < tries; t++) {
+    if (!link.send(HS_QUERY)) return null;
+    const end = Date.now() + 1000;
+    while (Date.now() < end) {
+      const p = await link.read(end - Date.now());
+      if (!p) break;
+      const id = parseIdentity(p);
+      if (id) return id;
+    }
+  }
+  return null;
+}
+
+class Updater {
+  constructor(access, log) {
+    this.access = access;
+    this.log = log || (() => {});
+  }
+
+  // every in/out pair with the same port name that answers the handshake
+  async find(filter) {
+    const outs = [...this.access.outputs.values()];
+    for (const input of this.access.inputs.values()) {
+      if (input.state === "disconnected") continue;
+      if (!/fm-1|hortator|felucca|ota|composite|sinco|usb-midi/i.test(input.name || "")) continue;   // never probe other gear
+      const output = outs.find((o) => o.name === input.name && o.state !== "disconnected");
+      if (!output) continue;
+      try { await input.open(); await output.open(); } catch (_) { continue; }
+      const link = new Link(input, output);
+      const id = await handshake(link, 2);
+      if (id && (!filter || filter(id))) return { link, id, name: input.name };
+      link.close();
+    }
+    return null;
+  }
+
+  async waitFor(filter, ms) {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      const dev = await this.find(filter);
+      if (dev) return dev;
+      await sleep(1000);
+    }
+    return null;
+  }
+
+  // serve read requests until the device asks for one of the finish addresses; stops early
+  // when the port disappears (lost: true) instead of waiting out idleMs
+  async serve(link, image, finishAddr, idleMs, onProgress) {
+    let served = 0, last = Date.now();
+    for (;;) {
+      const pkt = await link.read(1000);
+      if (!pkt) {
+        if (link.lost) return { served, finished: false, lost: true };
+        if (Date.now() - last > idleMs) return { served, finished: false };
+        continue;
+      }
+      const r = parseRequest(pkt);
+      if (!r) continue;
+      last = Date.now();
+      if (r.addr === 0xE0000000 || r.addr === 0xF0000000) {
+        link.send(response(r.addr, [...new TextEncoder().encode("success"), 0]));
+        if (r.addr === finishAddr) return { served, finished: true };
+        continue;
+      }
+      if (r.len > MAXDATA || r.addr + r.len > image.length) throw fail("badreq", `bad request ${r.addr.toString(16)}+${r.len}`);
+      await sleep(10);
+      if (!link.send(response(r.addr, Array.from(image.subarray(r.addr, r.addr + r.len)), r.fl))) {
+        return { served, finished: false, lost: true };
+      }
+      served++;
+      if (onProgress) onProgress(served, r.addr);
+    }
+  }
+
+  // full install: running firmware -> loader -> new firmware
+  async install(image, product, onStep) {
+    const step = onStep || (() => {});
+    const dev = await this.find((id) => !IS_OTA(id));
+    if (!dev) throw fail("notfound", "FM-1 not found (USB cable, and no other app using it?)");
+    const [model] = product.split("_");
+    if (dev.id.model !== model) { dev.link.close(); throw fail("model", `the device is ${dev.id.text}, the package is for ${product}`); }
+    step("start", dev.id.text);
+    dev.link.send(UPGRADE);
+    await sleep(2000);
+    const s1 = await this.serve(dev.link, image, 0xE0000000, 8000, (n) => step("verify", n));
+    dev.link.close();
+    if (!s1.finished) throw fail(s1.lost ? "lost" : "stopped", `the device ${s1.lost ? "was disconnected" : "stopped"} after ${s1.served} requests: nothing was written`);
+    step("loader");
+    await sleep(3000);
+    const ota = await this.waitFor((id) => id.model === "ota-" + model, 30000);
+    if (!ota) throw fail("noloader", "the update loader did not appear. Replug the USB cable and press Install again: the device stays in update mode until it is finished.");
+    const s2 = await this.write(ota, image, step);
+    if (!s2.finished) throw fail(s2.lost ? "lost" : "stopped", `the loader ${s2.lost ? "was disconnected" : "stopped"} after ${s2.served} requests. Replug and press Install again to resume.`);
+    step("reboot");
+    await sleep(3000);
+    const back = await this.waitFor((id) => !IS_OTA(id), 40000);
+    if (!back) throw fail("noreturn", "the device did not come back: power-cycle it");
+    back.link.close();
+    if (back.id.text !== product) throw fail("mismatch", `installed, but the device reports ${back.id.text}`, back.id.text);
+    step("done", back.id.text);
+    return back.id.text;
+  }
+
+  // step 2 with the loader found by find()/waitFor()
+  async write(ota, image, step) {
+    ota.link.send(UPGRADE);
+    await sleep(2000);
+    const s2 = await this.serve(ota.link, image, 0xF0000000, 180000, (n) => step("write", n));
+    ota.link.close();
+    return s2;
+  }
+
+  // resume: the device is already in update mode (loader) -> true when the write finished
+  async resume(image, onStep, product = null) {
+    const model = product && product.split("_")[0];
+    const ota = await this.find((id) => model ? id.model === "ota-" + model : IS_OTA(id));
+    if (!ota) return false;
+    const step = onStep || (() => {});
+    const result = await this.write(ota, image, step);
+    if (!result.finished) return false;
+    if (product) {
+      step("reboot");
+      await sleep(3000);
+      const back = await this.waitFor((id) => id.model === model, 40000);
+      if (!back) throw fail("noreturn", "The FM-1 did not return after resuming the write.");
+      back.link.close();
+      if (back.id.text !== product) throw fail("mismatch", "The FM-1 reports a different firmware after resuming.", back.id.text);
+      step("done", back.id.text);
+    }
+    return true;
+  }
+}
+
+function loadPageCounter() { return false; }
+function counterOn() { return false; }
+function countInstall() {}
+
+const $ = (id) => document.getElementById(id);
+const TEXT = {
+  en: {
+    intro: "Open this page in Chrome, Edge or Brave (MIDI allowed) on a computer. Safari cannot install.",
+    direct: "Connect the FM-1 straight to the computer with a USB data cable. No probe or Transporter is needed.",
+    warn: "USB data cable, then the button. Allow MIDI when the browser asks. Keep this page open until it says Done.",
+    install: "Install",
+    risk: "You install Drummatic at your own risk: the author accepts no responsibility if your FM-1 is damaged or misbehaves.",
+    brick: "If the FM-1 stops answering the installer, it can be brought back from a Mac over the same USB cable, with no extra hardware:",
+    brick2: "If it does not start at all and does not even reach boot mode, recovering it needs a Transporter:",
+    back: "To go back to the official firmware, use M-VAVE's updater M-UPGRADE (Downloads → PC Software → M-UPGRADE) with the official firmware (PC Firmware → FM-1 V15).",
+    nomidi: "This browser cannot install firmware. Open the page in Chrome or Edge on a computer.", loadfail: "Could not load the firmware: ",
+    start: "Starting", verify: "Verifying", loader: "Switching to update mode", write: "Writing",
+    counted: "Counts visits and installs anonymously with GoatCounter: no cookies, no personal data.",
+    reboot: "Restarting", done: "Done. The FM-1 restarts with Drummatic.", stopped: "Stopped. Replug the USB cable and press Install again.",
+    error: "Error: ",
+    denied: "MIDI (SysEx) access was not allowed. Allow MIDI in the site settings (address bar) and press Install again.",
+    notfound: "FM-1 not found. Check the USB cable (a data cable), close other apps that use MIDI, and press Install again.",
+    model: "The connected device is not an FM-1.",
+    lost: "The USB connection was lost. Replug it and press Install again.",
+    noloader: "The FM-1 in update mode was not found. Replug the USB cable and press Install again (it stays in update mode until it is finished).",
+    noreturn: "The FM-1 did not come back. Power-cycle it.",
+    mismatch: "Written, but the FM-1 reports another version: ",
+    badpkg: "The firmware file is damaged. Reload the page.",
+    leave: "Writing. Do not close the page.",
+    license: "GPL-3.0, no warranty.",
+    which: "Version",
+    v_std: "Hortator",
+    v_ble: "Hortator + Bluetooth MIDI (experimental)",
+    v_ble_note: "The same Hortator with Bluetooth MIDI added: MENU (hold HOME) > BLUETOOTH connects a BLE-MIDI keyboard or the M-VAVE SMC-Mixer (DAW mode: faders, knobs, mute, solo, record, transport). Bluetooth is off at every power-on until you turn it on there.",
+  },
+};
+TEXT.en.ready = "Ready to install: Drummatic ";
+TEXT.nl = { ...TEXT.en, ...{"install": "Installeer", "nomidi": "Deze browser kan geen firmware installeren. Open de pagina in Chrome, Edge of Brave op een computer.", "loadfail": "De firmware laadt niet: ", "ready": "Klaar om te installeren: Drummatic ", "start": "Starten", "verify": "Controleren", "loader": "Naar de updatestand", "write": "Schrijven", "reboot": "Herstarten", "done": "Klaar. De FM-1 start opnieuw met Drummatic.", "stopped": "Gestopt. Haal de USB-kabel los, sluit hem weer aan en klik nog een keer op Installeer.", "error": "Fout: ", "denied": "MIDI (SysEx) is niet toegestaan. Sta MIDI toe in de site-instellingen (adresbalk) en klik nog een keer op Installeer.", "notfound": "Geen FM-1 gevonden. Controleer de USB-kabel (een datakabel), sluit andere apps die MIDI gebruiken en klik nog een keer op Installeer.", "model": "Het aangesloten apparaat is geen FM-1.", "lost": "De USB-verbinding is weg. Sluit de kabel opnieuw aan en klik nog een keer op Installeer.", "noloader": "Geen FM-1 in de updatestand gevonden. Sluit de USB-kabel opnieuw aan en klik nog een keer op Installeer (hij blijft in de updatestand tot het klaar is).", "noreturn": "De FM-1 kwam niet terug. Zet hem uit en weer aan.", "mismatch": "Geschreven, maar de FM-1 meldt een andere versie: ", "badpkg": "Het firmwarebestand is beschadigd. Herlaad de pagina.", "leave": "Bezig met schrijven. Sluit de pagina niet.", "license": "GPL-3.0, geen garantie.", "risk": "Je installeert Drummatic op eigen risico: de maker is niet aansprakelijk als je FM-1 beschadigt of niet goed werkt.", "brick": "Reageert de FM-1 niet meer op het installatieprogramma? Dan kun je hem met een Mac en dezelfde USB-kabel herstellen, zonder extra hardware:", "brick2": "Start hij helemaal niet meer, ook niet in de bootstand? Dan heb je een Transporter nodig:", "back": "Terug naar de officiële firmware? Gebruik M-UPGRADE van M-VAVE (Downloads → PC Software → M-UPGRADE) met de officiële firmware (PC Firmware → FM-1 V15)."} };
+let lang = document.documentElement.lang === "nl" ? "nl" : "en";
+window.installerLang = (l) => { lang = l; applyLang(); };
+const t = (k) => TEXT[lang][k];
+let lastKey = null, lastArg = "";
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
+  if (lastKey) $("status").textContent = t(lastKey) + lastArg;
+}
+applyLang();
+const sayK = (k, arg = "") => { lastKey = k; lastArg = arg; $("status").textContent = t(k) + arg; };
+const say = (txt) => { lastKey = null; $("status").textContent = txt; };
+const log = (t) => { $("log").textContent += t + "\n"; };
+let image = null;
+const meta = {"version": "3c3682e", "product": "FM-1_900", "pkg": "drummatic.fwsc?v=3c3682e"};
+
+let writing = false;
+window.addEventListener("beforeunload", (e) => { if (writing) { e.preventDefault(); e.returnValue = t("leave"); } });
+
+function noMidiHelp() {
+  const ua = navigator.userAgent;
+  if (navigator.brave || /Brave/.test(ua))
+    return "Brave has Web MIDI switched off for this page. Click the site-settings icon left of the address, set MIDI"
+      + " devices to Allow (or go to brave://settings/content/midiDevices and allow sites to ask), lower Shields for"
+      + " this page if needed, then reload. Or open this page in Chrome or Edge.";
+  if (/Firefox\//.test(ua))
+    return "Firefox allows firmware installs only from a web address (https), not from a saved file. Open this page"
+      + " in Chrome, Edge or Brave instead.";
+  if (/Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua))
+    return "Safari cannot talk to MIDI devices, so it cannot install firmware. Open this page in Chrome, Edge or"
+      + " Brave on a computer.";
+  return "This browser cannot talk to MIDI devices. Open this page in Chrome, Edge or Brave on a computer.";
+}
+const load = async () => {
+  if (!navigator.requestMIDIAccess) { if (lang === "nl") sayK("nomidi"); else say(noMidiHelp()); return; }
+  try {
+    const r = await fetch(meta.pkg);
+    if (!r.ok) throw new Error(`${meta.pkg}: HTTP ${r.status}`);
+    const pkg = new Uint8Array(await r.arrayBuffer());
+    if (productOf(pkg) !== meta.product) { sayK("badpkg"); return; }
+    image = logicalImage(pkg);
+    sayK("ready", meta.version);
+    $("go").disabled = false;
+  } catch (e) { sayK("loadfail", e.message); }
+};
+load();
+if ((meta.variants || []).length > 1) $("variants").hidden = false;
+document.querySelectorAll('input[name="variant"]').forEach((r) => r.addEventListener("change", () => {
+  const v = meta.variants.find((x) => x.id === r.value);
+  if (!v || writing) return;
+  meta.pkg = v.pkg;
+  meta.version = v.version;
+  image = null;
+  $("go").disabled = true;
+  const radios = document.querySelectorAll('input[name="variant"]');   // one download at a time: no stale image
+  radios.forEach((x) => { x.disabled = true; });
+  load().finally(() => radios.forEach((x) => { x.disabled = false; }));
+}));
+
+$("go").addEventListener("click", async () => {
+  $("go").disabled = true;
+  let midi;
+  try { midi = await navigator.requestMIDIAccess({ sysex: true }); }
+  catch (e) { sayK("denied"); $("go").disabled = false; return; }
+  writing = true;
+  try {
+    const up = new Updater(midi, log);
+    const total = 74 + 1167;
+    const step = (k, a) => {
+      log(`${k} ${a ?? ""}`);
+      if (k === "start") sayK("start");
+      if (k === "verify") { sayK("verify"); $("bar").value = (a / total) * 100; }
+      if (k === "loader") sayK("loader");
+      if (k === "write") { sayK("write"); $("bar").value = ((74 + a) / total) * 100; }
+      if (k === "reboot") sayK("reboot");
+      if (k === "done") { $("bar").value = 100; sayK("done"); countInstall(meta.version); }
+    };
+    const ota = await up.find((id) => /^ota-/i.test(id.model));
+    if (ota) {
+      ota.link.close();
+      sayK((await up.resume(image, step, meta.product)) ? "done" : "stopped");   // waits for the reboot, checks the identity
+    } else {
+      await up.install(image, meta.product, step);
+    }
+  } catch (e) {
+    if (e && e.code && TEXT[lang][e.code]) sayK(e.code, e.detail || "");
+    else sayK("error", e && e.message);
+    log(String(e && e.stack || e));
+  }
+  writing = false;
+  $("go").disabled = false;
+});
+</script>
+<script>
+/* the language: the visitor's own, or the button's */
+(() => {
+  const set = (l) => { document.documentElement.lang = l; document.querySelectorAll("[data-l]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.l === l)); demoLang(); if (window.installerLang) installerLang(l); };
+  document.querySelectorAll("[data-l]").forEach((b) => b.onclick = () => set(b.dataset.l));
+  set((navigator.language || "").startsWith("nl") ? "nl" : "en");
+})();
+</script>
+</body>
+</html>
