@@ -1,0 +1,51 @@
+name: approve
+# A tag v1.0, v1.1, ... = "this version is tested, give it to everyone". The files already built for the tagged commit
+# become the site branch (the public page and downloads) and a GitHub release. Nothing is built again.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    env:
+      URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Wait for this commit's build
+        run: |
+          sha=$(git rev-parse 'HEAD^{commit}')
+          for i in $(seq 1 40); do
+            git fetch -q origin +builds:refs/remotes/origin/builds
+            case "$(git log -1 --format=%s origin/builds)" in "exe $sha"*) echo "found"; exit 0;; esac
+            sleep 15
+          done
+          echo "The builds branch holds another commit's build. Tag the newest commit of main."; exit 1
+      - name: The site
+        working-directory: source
+        run: sh tools/make_approved_site.sh origin/builds "$GITHUB_REF_NAME" /tmp/site
+      - name: Publish
+        run: |
+          sha=$(git rev-parse 'HEAD^{commit}')
+          export GIT_AUTHOR_NAME=ci GIT_AUTHOR_EMAIL=ci@localhost GIT_COMMITTER_NAME=ci GIT_COMMITTER_EMAIL=ci@localhost
+          cd /tmp/site && git init -q -b site && git add -A && git commit -qm "$GITHUB_REF_NAME $sha" && git push -f "$URL" site
+          cd "$GITHUB_WORKSPACE" && git checkout -q -f -B builds origin/builds
+          mkdir /tmp/copy && cp -r /tmp/site/. /tmp/copy && rm -rf /tmp/copy/.git && cp -r /tmp/copy/. .
+          git add -A && git commit -qm "exe $sha approved $GITHUB_REF_NAME" && git push -f "$URL" builds
+      - name: The release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp /tmp/site/drummatic.fwsc "/tmp/Drummatic-$GITHUB_REF_NAME.fwsc"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Drummatic $GITHUB_REF_NAME" \
+            --notes "Install it from your browser: https://art3f4x.github.io/Drummatic/" \
+            "/tmp/Drummatic-$GITHUB_REF_NAME.fwsc" /tmp/site/Drummatic-installer.exe /tmp/site/landing/Drummatic-Tutorial.pdf

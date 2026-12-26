@@ -1,6 +1,7 @@
 name: build-fwsc
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
@@ -42,12 +43,12 @@ jobs:
             source/build/*.fwsc
             source/build/build*.log
             source/build/installer*.html
+      # GitHub Pages shows the builds branch. Its root is the site branch: the last version approved (approve.yml).
+      # This push's build goes in dev/ (try it at .../Drummatic/dev/), plus felucca-UNTESTED.fwsc and build.log.
       - name: Publish to the builds branch
         if: always()
         run: |
-          mkdir -p /tmp/out && cp build/*.fwsc build/build*.log build/installer*.html /tmp/out/ 2>/dev/null || true
-          sh tools/make_landing_site.sh /tmp/out || true   # GitHub Pages: the landing page at the site's root
-          touch /tmp/out/.nojekyll
+          sh tools/make_builds_branch.sh /tmp/out
           cd /tmp/out
           git init -q -b builds && git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "build ${GITHUB_SHA}"
@@ -78,7 +79,7 @@ jobs:
         run: |
           cp source/dist/Drummatic-installer.exe "$RUNNER_TEMP/"
           git fetch -q origin builds && git checkout -q -f -B builds origin/builds
-          cp "$RUNNER_TEMP/Drummatic-installer.exe" .
-          git add Drummatic-installer.exe
+          mkdir -p dev && cp "$RUNNER_TEMP/Drummatic-installer.exe" dev/
+          git add dev/Drummatic-installer.exe
           git -c user.name=ci -c user.email=ci@localhost commit -qm "exe ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" builds
