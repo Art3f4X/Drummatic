@@ -530,7 +530,7 @@ const sayK = (k, arg = "") => { lastKey = k; lastArg = arg; $("status").textCont
 const say = (txt) => { lastKey = null; $("status").textContent = txt; };
 const log = (t) => { $("log").textContent += t + "\n"; };
 let image = null;
-const meta = {"version": "ed050a1", "product": "FM-1_900", "pkg": "drummatic.fwsc?v=ed050a1"};
+const meta = {"version": "v1.0", "product": "FM-1_900", "pkg": "drummatic.fwsc?v=v1.0"};
 
 let writing = false;
 window.addEventListener("beforeunload", (e) => { if (writing) { e.preventDefault(); e.returnValue = t("leave"); } });
