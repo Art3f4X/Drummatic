@@ -1,0 +1,16 @@
+name: no-gps-in-pictures
+on: push
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.ref_name != 'builds'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install Pillow
+      - name: No picture may hold a GPS location (fix it with source/tools/strip_gps.py)
+        run: python source/tools/strip_gps.py --check .
