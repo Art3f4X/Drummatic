@@ -33,7 +33,7 @@ jobs:
         run: set -o pipefail; mkdir -p build && ./build.sh 2>&1 | tee build/build.log
       - name: Web installers (one page each)
         run: |
-          python tools/make_installer.py build/felucca-UNTESTED.fwsc build/installer.html "${GITHUB_SHA::7}"
+          python tools/make_installer.py build/felucca-UNTESTED.fwsc build/installer.html "${GITHUB_SHA::7}" build/index.html
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -46,7 +46,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/out && cp build/*.fwsc build/build*.log build/installer*.html /tmp/out/ 2>/dev/null || true
-          cp build/installer.html /tmp/out/index.html 2>/dev/null || true   # GitHub Pages: the installer at the site's root
+          sh tools/make_landing_site.sh /tmp/out || true   # GitHub Pages: the landing page at the site's root
           touch /tmp/out/.nojekyll
           cd /tmp/out
           git init -q -b builds && git add -A

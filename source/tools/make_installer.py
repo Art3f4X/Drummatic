@@ -2,11 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Drummatic: one self-contained web installer page (Web MIDI, Chrome / Edge).
 
-  python tools/make_installer.py build/felucca-UNTESTED.fwsc build/installer.html
+  python tools/make_installer.py build/felucca-UNTESTED.fwsc build/installer.html [version [build/index.html]]
 
 Hortator's installer (web/index_pkg.html, fm1pkg.js, fm1ota.js) with the package inlined as a data: URL, so the
 single file works opened from disk (file://) or from any https host. Rebranded; no install counter, no web fonts:
 the page fetches nothing.
+
+index.html (the fourth argument) is the landing page: web/landing.html with the same installer script in it, English and
+Dutch. It loads web/landing/ (the demos, pictures) and the package (drummatic.fwsc) from beside itself.
 """
 import base64
 import json
@@ -107,11 +110,64 @@ def main(pkg, out):
     lib = "\n".join(make_site.strip_module((WEB / f).read_text(encoding="utf-8"))
                     for f in ("fm1pkg.js", "fm1ota.js")) + COUNTER_OFF
     url = "data:application/octet-stream;base64," + base64.b64encode(pkg.read_bytes()).decode()
-    meta = json.dumps({"version": sys.argv[3] if len(sys.argv) > 3 else "", "product": product, "pkg": url})
-    html = html.replace("/*LIB*/", lib).replace("/*META*/", meta)
+    meta = {"version": sys.argv[3] if len(sys.argv) > 3 else "", "product": product, "pkg": url}
+    html = html.replace("/*LIB*/", lib).replace("/*META*/", json.dumps(meta))
     out.write_text(html, encoding="utf-8")
     print(f"installer {out}  {out.stat().st_size} B, {product}")
+    return html, meta
+
+
+NL = {
+    "install": "Installeer", "nomidi": "Deze browser kan geen firmware installeren. Open de pagina in Chrome, Edge of Brave op een"
+    " computer.", "loadfail": "De firmware laadt niet: ", "ready": "Klaar om te installeren: Drummatic ",
+    "start": "Starten", "verify": "Controleren", "loader": "Naar de updatestand", "write": "Schrijven", "reboot": "Herstarten",
+    "done": "Klaar. De FM-1 start opnieuw met Drummatic.",
+    "stopped": "Gestopt. Haal de USB-kabel los, sluit hem weer aan en klik nog een keer op Installeer.", "error": "Fout: ",
+    "denied": "MIDI (SysEx) is niet toegestaan. Sta MIDI toe in de site-instellingen (adresbalk) en klik nog een keer op Installeer.",
+    "notfound": "Geen FM-1 gevonden. Controleer de USB-kabel (een datakabel), sluit andere apps die MIDI gebruiken en klik nog een"
+    " keer op Installeer.",
+    "model": "Het aangesloten apparaat is geen FM-1.",
+    "lost": "De USB-verbinding is weg. Sluit de kabel opnieuw aan en klik nog een keer op Installeer.",
+    "noloader": "Geen FM-1 in de updatestand gevonden. Sluit de USB-kabel opnieuw aan en klik nog een keer op Installeer (hij"
+    " blijft in de updatestand tot het klaar is).",
+    "noreturn": "De FM-1 kwam niet terug. Zet hem uit en weer aan.",
+    "mismatch": "Geschreven, maar de FM-1 meldt een andere versie: ",
+    "badpkg": "Het firmwarebestand is beschadigd. Herlaad de pagina.", "leave": "Bezig met schrijven. Sluit de pagina niet.",
+    "license": "GPL-3.0, geen garantie.",
+    "risk": "Je installeert Drummatic op eigen risico: de maker is niet aansprakelijk als je FM-1 beschadigt of niet goed werkt.",
+    "brick": "Reageert de FM-1 niet meer op het installatieprogramma? Dan kun je hem met een Mac en dezelfde USB-kabel"
+    " herstellen, zonder extra hardware:",
+    "brick2": "Start hij helemaal niet meer, ook niet in de bootstand? Dan heb je een Transporter nodig:",
+    "back": "Terug naar de officiële firmware? Gebruik M-UPGRADE van M-VAVE (Downloads → PC Software → M-UPGRADE) met de"
+    " officiële firmware (PC Firmware → FM-1 V15).",
+}
+
+
+def landing(installer, meta, out):
+    """web/landing.html with the installer page's script: its data-t texts and #go #bar #status #log are the same."""
+    script = installer[installer.index('<script type="module">'):installer.rindex("</script>") + len("</script>")]
+    for a, b in [
+        ('const lang = "en";', "TEXT.en.ready = \"Ready to install: Drummatic \";\nTEXT.nl = { ...TEXT.en, ..."
+         + json.dumps(NL, ensure_ascii=False) + ' };\nlet lang = document.documentElement.lang === "nl" ? "nl" : "en";\n'
+         "window.installerLang = (l) => { lang = l; applyLang(); };"),
+        ("say(`Drummatic ${meta.version}: ready`);", 'sayK("ready", meta.version);'),
+        ("{ say(noMidiHelp()); return; }", '{ if (lang === "nl") sayK("nomidi"); else say(noMidiHelp()); return; }'),
+        ("loadPageCounter();\n", ""),
+        ('if (counterOn()) $("counted").hidden = false;\n', ""),
+        ("const meta = " + json.dumps(meta), "const meta = " + json.dumps(
+            {**meta, "pkg": "drummatic.fwsc?v=" + (meta["version"] or "dev")})),
+    ]:
+        if script.count(a) != 1:
+            raise SystemExit(f"installer script: {a[:50]!r} not found once; update make_installer.py")
+        script = script.replace(a, b)
+    page = (WEB / "landing.html").read_text(encoding="utf-8")
+    if page.count("<!--INSTALLER-->") != 1:
+        raise SystemExit("landing.html: no <!--INSTALLER-->")
+    Path(out).write_text(page.replace("<!--INSTALLER-->", script), encoding="utf-8")
+    print(f"landing {out}  {Path(out).stat().st_size} B")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    page, info = main(sys.argv[1], sys.argv[2])
+    if len(sys.argv) > 4:
+        landing(page, info, sys.argv[4])
